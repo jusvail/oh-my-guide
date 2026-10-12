@@ -6,7 +6,7 @@ state. Any distinct project design, change, investigation, or direction objectiv
 become project work. Explicit guide/redesign requests remain design-only.
 
 During design, edit only durable task state and explicitly requested long-term context or instructions; do not edit product
-source, tests, ordinary product documentation, the Git index, or history. Do not delegate.
+source, tests, ordinary product documentation, the Git index, or history. Do not hand work to subagents.
 
 Never create or modify files outside the selected project unless the user authorizes that external effect. Keep implicit
 scratch files and validation artifacts under project-root `.tmp/` and remove them when no longer needed.
@@ -76,7 +76,9 @@ updated: YYYY-MM-DD
 ```
 
 Keep the task concise. Separate accepted decisions, proposals, assumptions, and unknowns. Silence or vague assent does
-not settle a material choice.
+not settle a material choice. An explicit delegation does: when the user tells you to decide this task's remaining
+choices, record the delegation and decide them as the core contract describes, then continue to the ready handoff.
+Execution still needs the task command or an unambiguous execution instruction.
 
 On every material discussion change, update the affected task's Acceptance, Design, Scope, Execution slices, Current
 state, Validation, and Decisions as applicable in the same turn, before asking the next question. Replace superseded

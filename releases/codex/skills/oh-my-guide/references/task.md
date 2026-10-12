@@ -1,8 +1,8 @@
 # Execution
 
-Execute the user's authorized request or Guide's bounded assignment. Existing task, quick, reduce, and ship commands
-remain shortcuts. An explicit mode, exact utility request, or unambiguous instruction to execute an identified ready task
-carries execution authority. Do not delegate or repeat granted permission. Initial ordinary default-Guide implementation
+Execute the user's authorized request or Guide's bounded assignment. Existing task, quick, reduce, autopilot, and ship
+commands remain shortcuts. An explicit mode, exact utility request, or unambiguous instruction to execute an identified ready task
+carries execution authority. Do not hand work to subagents or repeat granted permission. Initial ordinary default-Guide implementation
 wording, vague assent, and explicit design-only or read-only requests do not authorize implementation.
 
 Read the applicable [core contract](core.md) if it is not already in context.
@@ -19,8 +19,9 @@ Preserve unrelated work and the runtime's sandbox and approval policy.
   components. In reduce, internal architecture may change under the preservation contract below.
 - Apply instruction priority and existing user authority before reporting a contradiction. Continue independent work;
   ask only for an unresolved product/architecture/scope choice, equally authoritative incompatible requirements, or new
-  authority. Decide coding, file-level, library-usage, and other local implementation details yourself from the accepted
-  design, instructions, repository conventions, and evidence.
+  authority. When the task records a delegation, decide an unresolved product/architecture/scope choice under the core
+  contract's delegation rule instead of asking. Decide coding, file-level, library-usage, and other local implementation
+  details yourself from the accepted design, instructions, repository conventions, and evidence.
 - Do not author tests, fixtures, mocks, snapshots, or test-only helpers unless requested. Run existing checks when allowed.
 - Inspect definitions and representative uses before declaring a capability missing. Review your changes for scope,
   unnecessary structure, and duplicate state. Use ablation or delta-reduction experiments only for a concrete uncertainty
@@ -97,6 +98,35 @@ the exact unverified manual flow. Never claim a build proves visual equivalence 
 Subjective user acceptance is pending only when explicitly required. If required objective evidence is unavailable,
 leave that condition pending too. Keep an existing task active with the condition, finish the turn without polling, and
 resume when evidence arrives. If all accepted conditions are verified, archive normally without an extra review gate.
+
+## Autopilot
+
+Explicit `autopilot [items]` authorizes, for the listed items only: task design, decisions on every open material
+choice, implementation, validation, task archiving, one local commit per completed item, and one push of the current
+branch at the end. It does not authorize amend, force-push, hook bypass, pull, rebase, branch switching, release, global
+installation, or discarding work. Ask the user nothing during the run.
+
+1. Each line or numbered entry is one item; a bare task id names a task in `.tasks/open/`. With no items, resume the
+   open tasks whose Decisions record an autopilot delegation, in index order, rechecking recorded blockers.
+2. Prepare every item before executing any. Follow Guide's grounding and task-writing rules, but decide instead of
+   asking and continue instead of handing off. Merge items with the same objective and reuse a matching open task. In
+   every task, record the autopilot delegation with its date and decide its open material choices under the core
+   contract's delegation rule. Set each task `ready` and refresh the index.
+3. Execute the items one at a time in the given order; reorder only for a real dependency. For each item, record
+   `git status --porcelain`, then execute the task under Task execution in this session.
+4. If the task is archived as completed, stage the paths that became dirty during this item, the task's file, and
+   `.tasks/index.md`, and commit them with a repository-style message naming the task id and the delegated decisions. A
+   path that was already uncommitted before the item started stays out of its commit, even if the item changed it.
+5. If an item cannot finish (it needs authority outside autopilot, unavailable access or evidence, an unresolvable
+   conflict with a recorded decision or instruction, or an irreversible effect outside the worktree), set it `blocked`
+   with the reason, leave its changes uncommitted, block items that depend on it, and continue with the rest.
+6. After the last item, if any commits were made, run `git push` once. If there is no upstream or the push is rejected,
+   report it; do not choose a remote, pull, rebase, or force. Honor hooks and report a failing hook's output.
+7. Report once: for each item its task id, outcome, commit hash, changed paths, and delegated decisions; then the push
+   result and anything still uncommitted, blocked, or unverified.
+
+Codex autopilot runs every item in the current session and does not wait for other sessions: Codex exposes no stable
+session status to check.
 
 ## Specific utility requests
 

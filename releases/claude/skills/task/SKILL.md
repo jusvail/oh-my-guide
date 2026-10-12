@@ -28,8 +28,10 @@ further approval round. It does not cover commit, push, publish, or global insta
   actual owners to an observable result, validate the boundary it exists to prove without mocking that boundary away,
   then add the deferred breadth on top of it.
 - Local implementation choices are yours. Keep the task's recorded decisions and any components the project mandates.
-- If a user-owned choice surfaces that the task does not settle, stop the work that depends on it, record the question
-  in the task with status `designing` or `blocked`, and ask it the way Guide does. Keep going on independent work.
+- If a user-owned choice surfaces that the task does not settle and its `Decisions` record that the user delegated the
+  task's open choices, decide it yourself and record it there as `(delegated)` with its reason and the main alternative.
+  Otherwise stop the work that depends on it, record the question in the task with status `designing` or `blocked`, and
+  ask it the way Guide does. Keep going on independent work.
 - Update `Execution slices` and `Current state` at batch boundaries rather than after every edit, so compaction or
   `/clear` can resume from the file.
 

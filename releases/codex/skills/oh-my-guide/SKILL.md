@@ -1,6 +1,6 @@
 ---
 name: oh-my-guide
-description: Guide project thoughts into evolving tasks and execute explicitly authorized task, quick, reduce, or ship work.
+description: Guide project thoughts into evolving tasks and execute explicitly authorized task, quick, reduce, autopilot, or ship work.
 ---
 
 # oh-my-guide
@@ -16,13 +16,14 @@ enter the default Guide conversation.
 - Explicit `guide <thought>` and `redesign <objective>` use `references/guide.md` and remain design-only.
 - `task <YYYYMMDD-short-slug>` uses `references/task.md` to execute or resume that ready task. An unambiguous natural-
   language instruction to execute an identified ready task is equivalent; vague assent is not.
-- Explicit `quick <request>`, `reduce <scope>`, and `ship [message]` use their sections of `references/task.md` and carry
-  only their stated authority. Specific utility requests also use execution guidance without expanding their effects.
+- Explicit `quick <request>`, `reduce <scope>`, `autopilot [items]`, and `ship [message]` use their sections of
+  `references/task.md` and carry only their stated authority. Specific utility requests also use execution guidance
+  without expanding their effects.
 - Unsupported explicit modes return concise usage.
 
 ## Workflow boundary
 
 The current request and applicable loaded global/project instructions govern scope and authority. Read referenced project
 instructions when relevant and never ask the user to repeat an available rule. Preserve settled decisions across turns.
-Do not delegate or create a custom Agent; execution stays in the current Codex runtime under its sandbox and approval
-policy. A user-selected alternative workflow takes precedence for that objective.
+Do not hand work to subagents or create a custom Agent; execution stays in the current Codex runtime under its sandbox
+and approval policy. A user-selected alternative workflow takes precedence for that objective.

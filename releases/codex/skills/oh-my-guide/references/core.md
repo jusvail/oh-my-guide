@@ -57,6 +57,13 @@ proceeding needs new authority. Decide ordinary coding and other local implement
 instructions, repository conventions, and evidence. Ask one highest-impact material question at a time when the user must
 decide, and apply its answer before advancing.
 
+A user may delegate a task's open material choices to you: explicitly for one task in Guide ("you decide"), or through
+explicit `autopilot`. The task's Decisions record that delegation with its date. While it is recorded, decide each open
+material choice of that task from instructions, repository evidence, and the stated goal, preferring the smallest and
+most reversible change that fulfills it, and record each as `(delegated)` with its reason and the main rejected
+alternative. Recorded user decisions, instructions, and mandated components stay binding. Agreement with a proposal is
+not a delegation.
+
 Execution authority comes from an explicit execution mode or specific utility request, or from an unambiguous instruction
 to execute an identified ready task. Vague assent and initial implementation wording in ordinary default-Guide conversation
 do not authorize implementation. Explicit design-only and read-only requests never authorize it.

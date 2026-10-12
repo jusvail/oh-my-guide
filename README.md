@@ -11,7 +11,7 @@ instruction-aware tasks; execution completes an explicitly confirmed ready task.
 - Guide asks one highest-impact material product/design question at a time and updates the task before advancing. Agents
   decide ordinary coding details from applicable instructions, repository evidence, and engineering judgment.
 - A ready task executes after its task command or an unambiguous natural-language instruction naming that task. Vague
-  assent does not authorize implementation. Explicit quick/task/reduce/utility modes retain their stated direct authority.
+  assent does not authorize implementation. Explicit quick/task/reduce/autopilot/utility modes retain their stated direct authority.
 - Specific utility requests authorize only their named effects: a commit request does not imply a push.
 
 At a new objective, context loss, or scope/instruction change, Guide and execution read applicable loaded/repository
@@ -63,17 +63,45 @@ corresponding evidence. Complete independent work, report the exact manual flow,
 if required evidence or explicitly requested subjective acceptance remains pending. Do not poll for user review or claim
 that a build proves GUI equivalence.
 
+## Autopilot
+
+Autopilot is the explicit route for working through a list without being asked anything. Its items are free-text asks,
+bug reports, or task ids. Running it delegates every open product, architecture, scope, compatibility, and tradeoff
+choice for those items to the agent, and authorizes one local commit per completed item plus one push at the end.
+
+- Every item first becomes a ready task. The task records the delegation with its date, and each choice the agent makes
+  is recorded as `(delegated)` with its reason and the rejected alternative. That record is how the user reviews the
+  run, and it keeps any later session deciding instead of asking. Choices already recorded by the user, project
+  instructions, and mandated components stay binding.
+- Items run one at a time. A completed item is committed alone; a path that was already uncommitted before the item
+  started stays out of its commit. An item that cannot finish is marked `blocked`, and the run continues with the items
+  that don't depend on it.
+- The run pushes once at the end and never pulls, rebases, forces, or chooses a remote. It finishes with one report of
+  the outcome, commit, changed paths, and delegated decisions for each item.
+- Run without items, it resumes the open tasks that record an autopilot delegation.
+
+Outside autopilot, telling Guide to decide a task's remaining choices delegates just that task; execution still waits for
+the task command.
+
+The runtimes differ in one deliberate way. Claude Code autopilot never runs alongside other work: before each item it
+waits until no other Claude Code session in the repository is busy (read from `claude agents --json`), and then it runs
+the item in its own headless `claude -p` session in auto mode, so each item starts with a fresh context. Codex exposes
+no stable session status, so Codex autopilot runs the items in its current session without waiting. Claude Code
+autopilot cannot see Codex sessions.
+
 ## Claude Code
 
-The release contains eight personal Skills and one marked block in the global `CLAUDE.md`. It adds no Agent, plugin,
+The release contains nine personal Skills and one marked block in the global `CLAUDE.md`. It adds no Agent, plugin,
 hook, output style, or settings change.
 
 - The `CLAUDE.md` block routes project objectives into Guide without a command and carries the engineering preferences.
   It omits rules Claude Code already enforces, such as commit authority and scratch-file placement.
 - `guide` is the only workflow Skill Claude invokes on its own. It runs in the main conversation, writes only `.tasks/`
   while designing, and states that it relies on asking, so auto mode does not turn user-owned choices into assumptions.
-- `/redesign`, `/task`, `/quick`, `/reduce`, and `/ship` are user-only (`disable-model-invocation`), so Claude cannot start
-  execution by itself. `/ship` pre-approves only `git add -A`, `git commit`, and `git push`.
+- `/redesign`, `/task`, `/quick`, `/reduce`, `/autopilot`, and `/ship` are user-only (`disable-model-invocation`), so
+  Claude cannot start execution by itself. `/ship` pre-approves only `git add -A`, `git commit`, and `git push`.
+  `/autopilot` pre-approves `claude -p`, `git add`, `git commit`, and `git push`, and carries a small `sessions.py`
+  helper (Python 3) that lists or waits out the other sessions busy in the repository.
 - `debugging` and `ast-grep` load when their descriptions match the work.
 
 Commands:
@@ -83,6 +111,9 @@ Commands:
   `/task <task-id>` executes it in a fresh context.
 - `/quick <request>` — execute a small change.
 - `/reduce <scope>` — perform scoped reduction.
+- `/autopilot [items or task ids]` — decide, execute, commit, and push a list one item at a time, each in its own
+  headless session, after the other sessions in the repository are done. `claude --resume <session-id>` from its report
+  reopens an item's session.
 - `/ship [message]` — stage all current changes, commit, and push.
 
 Claude Code's `cleanupPeriodDays` setting handles old transcripts. The text is written for current Claude models: each
@@ -95,8 +126,9 @@ global instruction block that silently routes natural project requests into Guid
 lookups remain direct; project objectives create and continuously update tasks. Confirmed ready-task implementation
 proceeds in the current runtime.
 
-Explicit `$oh-my-guide guide`, `redesign`, `task`, `quick`, `reduce`, and `ship` remain optional shortcuts with the same
-semantics as above. Skill instructions operate under Codex's sandbox and approval policy.
+Explicit `$oh-my-guide guide`, `redesign`, `task`, `quick`, `reduce`, `autopilot`, and `ship` remain optional shortcuts
+with the same semantics as above; Codex autopilot runs its items in the current session. Skill instructions operate
+under Codex's sandbox and approval policy.
 
 The Codex instructions target GPT-5.6 Sol and GPT-6 Astra without selecting a model; Codex uses the user's runtime choice.
 Static package checks and installation checks establish structure and packaging, not model behavior or prompt efficacy.

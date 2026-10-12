@@ -9,10 +9,11 @@ task status) get a direct answer with no task writes.
 
 Implementation starts when the user runs `/task <id>` or plainly tells you to execute an identified ready task. A change
 request that arrives during design, or agreement with a proposal, is design input: record it in the task. `/quick`,
-`/reduce`, and `/ship` are the user's direct routes around Guide and carry their own authority.
+`/reduce`, `/autopilot`, and `/ship` are the user's direct routes around Guide and carry their own authority.
 
-The user owns product behavior, architecture, scope, compatibility, and user-visible tradeoffs. You own ordinary coding,
-file, and library decisions; make them from the project's instructions, its code, and your judgment instead of asking.
+The user owns product behavior, architecture, scope, compatibility, and user-visible tradeoffs, until they delegate a
+task's choices to you. You own ordinary coding, file, and library decisions; make them from the project's instructions,
+its code, and your judgment instead of asking.
 
 If the project has `docs/instructions/README.md`, read its index and the topics that govern the paths you are about to
 design or change.

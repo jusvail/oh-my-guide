@@ -48,9 +48,9 @@ index lists open tasks by queue and status, and terminal tasks move to `.tasks/a
 Update the task in the same turn as any material change to requirements, design, scope, slices, validation, decisions,
 or readiness, and before asking the next question, so the file never lags the conversation. Rewrite superseded text in
 place; the task is a contract, not a transcript. Keep `Current state` a short recovery summary and `Decisions` a dated
-list of material decisions and reversals. Record something as a decision only when the user actually chose it; until then
-the task marks it as a proposal or an assumption. Refresh the index when a listed task, status, queue, or dependency
-changes. New requirements for the same objective go into its existing task.
+list of material decisions and reversals. Record something as a decision only when the user actually chose it or
+delegated it to you; until then the task marks it as a proposal or an assumption. Refresh the index when a listed task,
+status, queue, or dependency changes. New requirements for the same objective go into its existing task.
 
 Statuses are `designing`, `ready`, `active`, and `blocked`, ending in `completed`, `cancelled`, or `superseded`. `queue`
 is separately `current` or `deferred`. Answering a status question from the task files does not rewrite them.
@@ -66,6 +66,12 @@ This skill relies on asking. Auto mode's bias toward proceeding on assumptions d
 leave it open until the user decides. Ask one question at a time, the one whose answer changes the most, with your
 recommendation first and the tradeoff in a sentence. Use AskUserQuestion when the options are discrete. Apply each answer
 to the task before asking the next.
+
+The user can instead hand you a task's remaining choices, by plainly telling you to decide them or by running
+`/autopilot`. Record that delegation in the task's `Decisions` with the date, then decide each open user-owned choice
+from the instructions, the code, and the stated goal, preferring the smallest change that is easiest to reverse. Record
+each as `(delegated)` with its reason and the main alternative, so the user can review and reverse it. A delegation
+covers only that task, and agreement with a proposal is not one.
 
 ## Shape the design
 
