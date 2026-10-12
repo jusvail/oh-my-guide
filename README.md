@@ -85,9 +85,10 @@ the task command.
 
 The runtimes differ in one deliberate way. Claude Code autopilot never runs alongside other work: before each item it
 waits until no other Claude Code session in the repository is busy (read from `claude agents --json`), and then it runs
-the item in its own headless `claude -p` session in auto mode, so each item starts with a fresh context. Codex exposes
-no stable session status, so Codex autopilot runs the items in its current session without waiting. Claude Code
-autopilot cannot see Codex sessions.
+the item in a fresh foreground subagent of the autopilot session. Each item starts with a fresh context and the
+session's tools, and its progress shows live in the session. Items use the autopilot session's permission mode, so start
+autopilot in auto mode; otherwise every approval prompt pauses the run. Codex exposes no stable session status, so Codex
+autopilot runs the items in its current session without waiting. Claude Code autopilot cannot see Codex sessions.
 
 ## Claude Code
 
@@ -100,8 +101,8 @@ hook, output style, or settings change.
   while designing, and states that it relies on asking, so auto mode does not turn user-owned choices into assumptions.
 - `/redesign`, `/task`, `/quick`, `/reduce`, `/autopilot`, and `/ship` are user-only (`disable-model-invocation`), so
   Claude cannot start execution by itself. `/ship` pre-approves only `git add -A`, `git commit`, and `git push`.
-  `/autopilot` pre-approves `claude -p`, `git add`, `git commit`, and `git push`, and carries a small `sessions.py`
-  helper (Python 3) that lists or waits out the other sessions busy in the repository.
+  `/autopilot` pre-approves `git add`, `git commit`, and `git push`, and carries a small `sessions.py` helper (Python 3)
+  that lists or waits out the other sessions busy in the repository.
 - `debugging` and `ast-grep` load when their descriptions match the work.
 
 Commands:
@@ -111,9 +112,8 @@ Commands:
   `/task <task-id>` executes it in a fresh context.
 - `/quick <request>` — execute a small change.
 - `/reduce <scope>` — perform scoped reduction.
-- `/autopilot [items or task ids]` — decide, execute, commit, and push a list one item at a time, each in its own
-  headless session, after the other sessions in the repository are done. `claude --resume <session-id>` from its report
-  reopens an item's session.
+- `/autopilot [items or task ids]` — decide, execute, commit, and push a list one item at a time, each in a fresh
+  foreground subagent whose progress shows in the session, after the other sessions in the repository are done.
 - `/ship [message]` — stage all current changes, commit, and push.
 
 Claude Code's `cleanupPeriodDays` setting handles old transcripts. The text is written for current Claude models: each

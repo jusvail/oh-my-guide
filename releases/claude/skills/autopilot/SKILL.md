@@ -1,9 +1,9 @@
 ---
 name: autopilot
-description: Design, decide, and execute a list of work items or task ids one at a time, each in its own headless session, without asking questions.
+description: Design, decide, and execute a list of work items or task ids one at a time, each in a fresh foreground subagent, without asking questions.
 disable-model-invocation: true
 argument-hint: "[items or task ids]"
-allowed-tools: Bash(claude -p *) Bash(git add *) Bash(git commit *) Bash(git push)
+allowed-tools: Bash(git add *) Bash(git commit *) Bash(git push)
 ---
 
 # Autopilot
@@ -13,6 +13,9 @@ Items: $ARGUMENTS
 Running `/autopilot` gives you the user's decisions as well as the go-ahead for these items. Design each one, decide
 every choice that is still open, execute the items one at a time, commit each finished item, push once at the end, and
 report. Ask the user nothing during the run: they started it so that they would not have to answer.
+
+Items run under this session's permission mode. If this session is not in auto mode or another mode without permission
+prompts, tell the user at the start that every approval prompt will pause the run until they answer it.
 
 ## Authority
 
@@ -49,30 +52,35 @@ other work in this repository, which is why each step below waits for the reposi
    repository. If it lists any, tell the user which ones you are waiting for, run
    `python3 ${CLAUDE_SKILL_DIR}/scripts/sessions.py --wait` in the background, and end your turn; it exits once no other
    session has been busy for two consecutive checks, and that wakes you.
-2. Note `git status --porcelain`, then run the item in its own headless session from the repository root, in the
-   background, and end your turn; its exit wakes you:
-   `claude -p -n "autopilot <task-id>" --permission-mode auto --permission-prompts none --output-format json "/task <task-id>"`.
-   Use `-p` rather than `--bg`: Claude Code moves background sessions into their own worktree, so their edits would
-   never reach this checkout. Keep the `session_id` from its JSON result. If the session could not run at all (a
-   non-zero exit or an error result with the task file untouched), stop the run and report: every later item would fail
-   the same way.
-3. Read the outcome from the task file, not the session's result text. If the task is archived as `completed`, stage
-   the paths that became dirty during the session, the task's file, and `.tasks/index.md` with `git add`, then commit
+2. Note `git status --porcelain`, then run the item in a fresh general-purpose subagent in the foreground (the Agent
+   tool with `subagent_type: general-purpose` and `run_in_background: false`), with this prompt:
+
+   > Read `${CLAUDE_SKILL_DIR}/../task/SKILL.md` and follow it for task `<task-id>`. Its `Decisions` record that the
+   > user delegated its open choices through autopilot, so decide instead of asking. End with the task's final status,
+   > the changed paths, and the delegated decisions.
+
+   In the foreground, this session stays visibly working, the user can watch the item's tool calls and interrupt it, and
+   its result returns into this turn. The subagent starts with a fresh context and has every tool this session has.
+   Don't use `claude -p`: a headless session lacks the desktop app's tools, such as the built-in browser and the
+   terminal panel, and hides its progress behind a background shell. Don't use `claude --bg` either: Claude Code moves
+   background sessions into their own worktree, so their edits would never reach this checkout. If the subagent ends in
+   an error and the task file is untouched, stop the run and report: every later item would fail the same way.
+3. Read the outcome from the task file, not the subagent's result text. If the task is archived as `completed`, stage
+   the paths that became dirty during the item, the task's file, and `.tasks/index.md` with `git add`, then commit
    them with `git commit` and a message in the repository's style that names the task id and the delegated decisions.
    Any other outcome (`blocked`, `designing`, still `active`, or a missing file) is reported and nothing is committed;
    an item that depends on it is blocked too.
 
-A path that was already uncommitted before an item's session started stays out of that item's commit, even if the
-session changed it again. That keeps the user's own work, and anything an earlier blocked item left behind, out of
-autopilot's history. Run each git command by itself rather than chained with other commands: the pre-approved rules
-match a git command run alone, and auto mode's safety check may block a chained one. Hooks run normally; when one
-fails, report its output instead of bypassing it.
+A path that was already uncommitted before an item started stays out of that item's commit, even if the item changed
+it again. That keeps the user's own work, and anything an earlier blocked item left behind, out of autopilot's history.
+Run each git command by itself rather than chained with other commands: the pre-approved rules match a git command run
+alone, and auto mode's safety check may block a chained one. Hooks run normally; when one fails, report its output
+instead of bypassing it.
 
 ## Finish
 
 If the run made commits, run plain `git push` once, by itself. If the branch has no upstream or the push is rejected,
 report that instead of choosing a remote, pulling, rebasing, or forcing.
 
-End with one report. For each item give the task id, outcome, session id (so the user can `claude --resume <id>` to
-inspect or continue it), commit hash, changed paths, and delegated decisions. Then give the push result and whatever is
-still uncommitted, blocked, or unverified.
+End with one report. For each item give the task id, outcome, commit hash, changed paths, and delegated decisions.
+Then give the push result and whatever is still uncommitted, blocked, or unverified.

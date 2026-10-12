@@ -17,7 +17,7 @@ Keep this package project-independent and make only the requested bounded change
 Keep the two releases behaviorally equivalent while each follows its runtime's idiom: Claude text states rules once with
 their reasons and relies on Claude Code's built-in behavior; Codex text targets GPT models. Changing one release must not
 change the other's installed effects. The one deliberate difference: Claude Code autopilot waits until no other Claude
-Code session in the repository is busy and runs each item in its own headless session, while Codex autopilot runs its
+Code session in the repository is busy and runs each item in a fresh foreground subagent, while Codex autopilot runs its
 items in the current session, because Codex exposes no stable session status.
 
 Claude Code installation may own only its listed Skills, its manifest, and the marked block in the global `CLAUDE.md`.
