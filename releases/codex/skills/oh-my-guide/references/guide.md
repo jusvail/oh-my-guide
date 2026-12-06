@@ -47,6 +47,24 @@ scratch files and validation artifacts under project-root `.tmp/` and remove the
 - `redesign` derives replacement structure from accepted behavior and integrations. Split only independently executable
   objectives. Apply new requirements to the current objective instead of creating duplicate tasks.
 
+## Candidates
+
+When the user has no preference on a user-owned choice (they say they do not know, ask to see options or to be
+surprised, or the choice is a look, feel, or direction better judged by seeing than by describing), show instead of ask.
+Users recognize what they want faster than they can describe it.
+
+- A round: three or four candidates that differ on the axes that matter, not shades of one idea, holding any axis an
+  earlier round or project instruction fixed. Each in the cheapest judgeable form (a picture or mockup for a look, a
+  one-page pitch of what the user does, sees and decides and what it costs later for a direction, a scratch-build switch
+  for a feel), with a short name, one line, and what choosing it commits the project to. Name your recommendation and
+  its reason. State the round's cost first when it has one, prove the wording with one candidate before the rest, keep
+  every candidate where the user sees the whole round at once, and keep candidates out of product source.
+- A pick or a mix becomes a decision in the task, with what was rejected and why when given; later work builds on it.
+  "None" brings a round further from what was rejected. "You choose", or no pick while the user moves on, makes the
+  recommendation a reversible delegated decision. A choice too small for a round is decided directly as delegated.
+- `surprise`: skip the round, record the recommendation as a delegated decision with the main alternative, and continue
+  as the task's status allows.
+
 ## Maintain the durable contract
 
 `.tasks/` is the only durable coordination contract. Create a task as soon as a distinct project design, change,

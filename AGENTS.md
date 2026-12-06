@@ -4,7 +4,7 @@ Keep this package project-independent and make only the requested bounded change
 
 ## Canonical package
 
-- `releases/claude/skills/` owns exactly the Guide, Redesign, Task, Quick, Reduce, Autopilot, Ship, Debugging, and
+- `releases/claude/skills/` owns exactly the Guide, Redesign, Candidates, Task, Quick, Reduce, Autopilot, Ship, Debugging, and
   AST-Grep Skills; `releases/claude/default-guide.md` owns the marked default-Guide block for the global `CLAUDE.md`. Do
   not add a Claude Code Agent, plugin, hook, output style, or settings change unless the user requests it.
 - `releases/codex/skills/oh-my-guide/` owns exactly one Codex Skill; `releases/codex/default-guide.md` owns its silent

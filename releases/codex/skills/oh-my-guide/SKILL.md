@@ -14,6 +14,7 @@ enter the default Guide conversation.
   remain direct, but a distinct project design, change, investigation, or direction objective enters Guide and maintains
   durable task state. Initial implementation wording does not skip Guide's ready-task handoff.
 - Explicit `guide <thought>` and `redesign <objective>` use `references/guide.md` and remain design-only.
+- Explicit `candidates <choice>` and `surprise <choice>` use the Candidates section of `references/guide.md`.
 - `task <YYYYMMDD-short-slug>` uses `references/task.md` to execute or resume that ready task. An unambiguous natural-
   language instruction to execute an identified ready task is equivalent; vague assent is not.
 - Explicit `quick <request>`, `reduce <scope>`, `autopilot [items]`, and `ship [message]` use their sections of

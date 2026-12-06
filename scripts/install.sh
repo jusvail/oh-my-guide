@@ -8,7 +8,7 @@ usage="Usage: install.sh --claude|--codex|--check"
 task_template="${root}/templates/task.md"
 
 claude_release="${root}/releases/claude"
-claude_skills=(guide redesign task quick reduce autopilot ship debugging ast-grep)
+claude_skills=(guide redesign candidates task quick reduce autopilot ship debugging ast-grep)
 claude_user_only=(redesign task quick reduce autopilot ship)
 claude_assets=("skills/guide/assets/task.md" "skills/autopilot/scripts/sessions.py")
 claude_block_start='<!-- oh-my-guide:claude-default:start -->'

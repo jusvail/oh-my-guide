@@ -99,7 +99,7 @@ autopilot cannot see Codex sessions.
 
 ## Claude Code
 
-The release contains nine personal Skills and one marked block in the global `CLAUDE.md`. It adds no Agent, plugin,
+The release contains ten personal Skills and one marked block in the global `CLAUDE.md`. It adds no Agent, plugin,
 hook, output style, or settings change.
 
 - The `CLAUDE.md` block routes project objectives into Guide without a command and carries the engineering preferences.
@@ -110,11 +110,15 @@ hook, output style, or settings change.
   Claude cannot start execution by itself. `/ship` pre-approves only `git add -A`, `git commit`, and `git push`.
   `/autopilot` pre-approves `git add`, `git commit`, and `git push`, and carries a small `sessions.py` helper (Python 3)
   that lists or waits out the other sessions busy in the repository.
+- `candidates` settles a user-owned choice the user has no preference on by a round of concrete candidates (pictures,
+  pitches, scratch switches) with a recommended pick, instead of asking; Guide follows it on its own when the user does
+  not know, and `/candidates surprise` skips the round and picks.
 - `debugging` and `ast-grep` load when their descriptions match the work.
 
 Commands:
 
 - `/guide <thought>`, `/redesign <objective>` — design only, continuously maintaining the task.
+- `/candidates [choice]`, `/candidates surprise [choice]` — show candidates to pick from, or pick and go on.
 - `/task <task-id>` — execute or resume a ready task. A task file is the whole contract, so `/clear` followed by
   `/task <task-id>` executes it in a fresh context.
 - `/quick <request>` — execute a small change.

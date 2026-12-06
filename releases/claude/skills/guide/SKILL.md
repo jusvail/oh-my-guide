@@ -67,6 +67,10 @@ leave it open until the user decides. Ask one question at a time, the one whose 
 recommendation first and the tradeoff in a sentence. Use AskUserQuestion when the options are discrete. Apply each answer
 to the task before asking the next.
 
+When the user has no preference on such a choice (they say they don't know, or it is a look, a feel, or a direction
+they would judge better by seeing it than by describing it), follow the `candidates` skill instead of asking: a round
+of concrete candidates with your recommendation.
+
 The user can instead hand you a task's remaining choices, by plainly telling you to decide them or by running
 `/autopilot`. Record that delegation in the task's `Decisions` with the date, then decide each open user-owned choice
 from the instructions, the code, and the stated goal, preferring the smallest change that is easiest to reverse. Record
