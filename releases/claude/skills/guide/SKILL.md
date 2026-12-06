@@ -86,13 +86,13 @@ covers only that task, and agreement with a proposal is not one.
   flag-driven engine.
 - Resolve whichever of ownership, interfaces, state, persistence, compatibility, sequencing, and validation matter
   here, and skip the rest.
+- Write `Validation` as a plan: for each acceptance condition, the evidence that will prove it, chosen by the evidence
+  rule in the engineering preferences. Acceptance states the result and does not list the combinations to exercise,
+  because execution checks whatever acceptance lists and an enumerated matrix turns into hours of repeated GUI work.
 - When a feature crosses meaningful boundaries or carries integration risk that could change the solution, make the
   first execution slice a tracer: the thinnest production-intent path from a real input through the actual owners to an
   observable result. Record the risk it proves and the breadth it defers. It stays in the final code; a throwaway spike
   is a separate tool. Local, low-risk work gets ordinary slices.
-- Write `Validation` as a plan: for each acceptance condition, the evidence that will prove it, chosen by the evidence
-  rule in the engineering preferences. Acceptance states the result and does not list the combinations to exercise,
-  because execution checks whatever acceptance lists and an enumerated matrix turns into hours of repeated GUI work.
 - Split the objective into separate tasks only when the parts can be executed independently.
 
 ## Hand off
