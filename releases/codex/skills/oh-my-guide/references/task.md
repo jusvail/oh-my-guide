@@ -26,9 +26,11 @@ Preserve unrelated work and the runtime's sandbox and approval policy.
 - Inspect definitions and representative uses before declaring a capability missing. Review your changes for scope,
   unnecessary structure, and duplicate state. Use ablation or delta-reduction experiments only for a concrete uncertainty
   or requested reduction, not as a routine obligation on every change. Missing evidence does not justify deletion.
-- Inspect the final diff and verify acceptance with proportional final-worktree evidence. Expand or repeat checks only
-  for changed code, failures, or unresolved concerns. Fix regressions introduced by this work and finish all authorized
-  acceptance work; do not stop at the first implementation or expand into unrelated cleanup.
+- Inspect the final diff and verify acceptance by executing the task's validation plan with final-worktree evidence;
+  choose evidence for an unplanned condition under the core contract's evidence rule. Add or repeat checks only for
+  inconclusive or failed planned checks, code changed after a check ran, or unresolved concerns, and record additions in
+  Validation. Fix regressions introduced by this work and finish all authorized acceptance work; do not stop at the
+  first implementation or expand into unrelated cleanup.
 - Commit, push, install, publish, branch changes, and history rewrites require authority for each effect, independent of
   mode or command spelling. A commit-only request does not authorize pushing. Ship authorizes its stated combination,
   not installation or publication. Preserve authorization across turns; runtime restrictions still apply.

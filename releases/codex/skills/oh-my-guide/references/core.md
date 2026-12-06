@@ -84,9 +84,11 @@ instructions at the first sequence, after they change, or after context loss; a 
 rereading unchanged instructions. Verify target identity again after a restart or target change. Never apply another
 platform's bundle, registration, or process recovery procedure.
 
-If the verified target is operable, exercise the affected flow. Missing cosmetic takeover indicators alone do not
-require recovery. Retry an actual attachment or interaction failure only when a concrete recovery action or new
-evidence justifies it; do not repeat unchanged attempts to meet a quota or disturb unowned processes.
+If the verified target is operable, exercise the affected flow. Measure state, text, or pixels where they answer the
+question; inspect a cropped screenshot only to judge appearance, because every image stays in context and slows later
+turns. Missing cosmetic takeover indicators alone do not require recovery. Retry an actual attachment or interaction
+failure only when a concrete recovery action or new evidence justifies it; do not repeat unchanged attempts to meet a
+quota or disturb unowned processes.
 
 Complete objective interaction checks with available tools. User review is required only for explicitly requested
 subjective acceptance or required checks that cannot be performed with available tools. Missing GUI access blocks only
@@ -95,6 +97,10 @@ that evidence, not independent implementation. Report the remaining manual flow 
 ## Verify and communicate
 
 - Map every acceptance condition to direct final-worktree evidence and distinguish static, runtime, and visual evidence.
+  For each condition, use the cheapest evidence that would catch a regression in it: exercise each changed flow once,
+  and cover variants that run through the same code path (themes, locales, roles, times of day) with one exercised
+  sample plus a derived check that the rest reach that path, such as reading their configuration or computing their
+  values. Do not repeat what a cheaper check already proved.
 - Report blocked or unverified conditions honestly; do not infer success from an edit or an earlier run.
 - Lead with the conclusion, then include only the evidence, change, validation, and unresolved decision that matter.
 - Ask one direct question only when the user must decide something that materially changes product behavior, architecture,

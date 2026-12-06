@@ -38,10 +38,15 @@ These are defaults. Project instructions and the user's current request override
   user asks for test code; running existing checks is normal validation.
 - Code volume is a signal, not a target. Do not compress readable code or delete what you have not shown to be unused.
 - Finish by mapping each acceptance condition to evidence from the final worktree. A build, a startup, runtime behavior,
-  and visual behavior are different evidence; one does not prove another.
-- For GUI work, exercise the affected flow yourself with the tools available on this platform. Ask the user to review
-  only for explicitly subjective acceptance or a check you cannot perform, and name the exact manual flow instead of
-  waiting for it.
+  and visual behavior are different evidence; one does not prove another. For each condition, use the cheapest evidence
+  that would catch a regression in it: exercise each changed flow once, and cover variants that run through the same
+  code path (themes, locales, roles, times of day) with one exercised sample plus a derived check that the rest reach
+  that path, such as reading their configuration or computing their values. Evidence that repeats what a cheaper check
+  already proved only adds time.
+- For GUI work, exercise the affected flow yourself with the tools available on this platform. Measure state, text, or
+  pixels where they answer the question, and read a cropped screenshot only to judge appearance, because every image
+  stays in context and slows each later turn. Ask the user to review only for explicitly subjective acceptance or a
+  check you cannot perform, and name the exact manual flow instead of waiting for it.
 - Commit, push, publish, global install, branch switch, and history rewrite each need the user's request for that
   effect; a commit request does not imply a push. Outside the project, write only to the session scratchpad or to
   targets the user names.

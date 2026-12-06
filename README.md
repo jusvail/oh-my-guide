@@ -57,11 +57,16 @@ editing. Use tracing, omission experiments, or failure reduction only when usefu
 are satisfied and introduced regressions are resolved; additional opportunities become suggestions unless broader
 exploration was requested. Report real coverage and verification limits without claiming global minimality.
 
-Run proportional checks, expanding or repeating them only for changes, failures, or unresolved concerns. Perform available
-objective GUI checks using applicable platform instructions and verified targets. Missing GUI access blocks only the
-corresponding evidence. Complete independent work, report the exact manual flow, and leave an existing task active only
-if required evidence or explicitly requested subjective acceptance remains pending. Do not poll for user review or claim
-that a build proves GUI equivalence.
+Guide writes Validation as a per-condition evidence plan: each changed flow is exercised once, and variants that share
+its code path (themes, locales, roles, times of day) get one exercised sample plus a derived check instead of one
+exercise each. Acceptance states results rather than listing combinations to walk. GUI checks measure state, text, or
+pixels first and read cropped screenshots only to judge appearance.
+
+Execution carries out that plan, adding or repeating checks only for changes, failures, inconclusive checks, or
+unresolved concerns, and records what it added. Perform available objective GUI checks using applicable platform
+instructions and verified targets. Missing GUI access blocks only the corresponding evidence. Complete independent work,
+report the exact manual flow, and leave an existing task active only if required evidence or explicitly requested
+subjective acceptance remains pending. Do not poll for user review or claim that a build proves GUI equivalence.
 
 ## Autopilot
 
@@ -85,10 +90,12 @@ the task command.
 
 The runtimes differ in one deliberate way. Claude Code autopilot never runs alongside other work: before each item it
 waits until no other Claude Code session in the repository is busy (read from `claude agents --json`), and then it runs
-the item in a fresh foreground subagent of the autopilot session. Each item starts with a fresh context and the
-session's tools, and its progress shows live in the session. Items use the autopilot session's permission mode, so start
-autopilot in auto mode; otherwise every approval prompt pauses the run. Codex exposes no stable session status, so Codex
-autopilot runs the items in its current session without waiting. Claude Code autopilot cannot see Codex sessions.
+the item in a fresh foreground subagent of the autopilot session at high effort. Each item starts with a fresh context
+and the session's tools, and its progress shows live in the session. Decisions are made while preparing the items, at
+the session's own effort; the items mostly build and check, where more reasoning only adds time. Items use the autopilot
+session's permission mode, so start autopilot in auto mode; otherwise every approval prompt pauses the run. Codex
+exposes no stable session status, so Codex autopilot runs the items in its current session without waiting. Claude Code
+autopilot cannot see Codex sessions.
 
 ## Claude Code
 
@@ -113,7 +120,8 @@ Commands:
 - `/quick <request>` — execute a small change.
 - `/reduce <scope>` — perform scoped reduction.
 - `/autopilot [items or task ids]` — decide, execute, commit, and push a list one item at a time, each in a fresh
-  foreground subagent whose progress shows in the session, after the other sessions in the repository are done.
+  high-effort foreground subagent whose progress shows in the session, after the other sessions in the repository are
+  done.
 - `/ship [message]` — stage all current changes, commit, and push.
 
 Claude Code's `cleanupPeriodDays` setting handles old transcripts. The text is written for current Claude models: each

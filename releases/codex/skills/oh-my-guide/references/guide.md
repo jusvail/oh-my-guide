@@ -42,6 +42,8 @@ scratch files and validation artifacts under project-root `.tmp/` and remove the
   the thinnest production-intent path from a real input through actual owners to an observable result. Record the risk it
   proves and deliberately deferred breadth. Retain the slice in the final design; keep disposable spikes separate. Do not
   impose this on local low-risk work.
+- Write Validation as a per-condition evidence plan chosen under the core contract's evidence rule. Acceptance states
+  results and does not enumerate the variant combinations to exercise; execution checks whatever acceptance lists.
 - `redesign` derives replacement structure from accepted behavior and integrations. Split only independently executable
   objectives. Apply new requirements to the current objective instead of creating duplicate tasks.
 

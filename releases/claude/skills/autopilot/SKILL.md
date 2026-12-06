@@ -52,8 +52,9 @@ other work in this repository, which is why each step below waits for the reposi
    repository. If it lists any, tell the user which ones you are waiting for, run
    `python3 ${CLAUDE_SKILL_DIR}/scripts/sessions.py --wait` in the background, and end your turn; it exits once no other
    session has been busy for two consecutive checks, and that wakes you.
-2. Note `git status --porcelain`, then run the item in a fresh general-purpose subagent in the foreground (the Agent
-   tool with `subagent_type: general-purpose` and `run_in_background: false`), with this prompt:
+2. Note `git status --porcelain`, then run the item in a fresh general-purpose subagent in the foreground at high
+   effort (the Agent tool with `subagent_type: general-purpose`, `run_in_background: false`, and `effort: "high"`),
+   with this prompt:
 
    > Read `${CLAUDE_SKILL_DIR}/../task/SKILL.md` and follow it for task `<task-id>`. Its `Decisions` record that the
    > user delegated its open choices through autopilot, so decide instead of asking. End with the task's final status,
@@ -61,6 +62,9 @@ other work in this repository, which is why each step below waits for the reposi
 
    In the foreground, this session stays visibly working, the user can watch the item's tool calls and interrupt it, and
    its result returns into this turn. The subagent starts with a fresh context and has every tool this session has.
+   It runs at high effort whatever this session uses: the decisions that need the most reasoning were made here while
+   preparing the items, and most of an item's turns are builds and GUI steps, where more reasoning adds time without
+   changing the result.
    Don't use `claude -p`: a headless session lacks the desktop app's tools, such as the built-in browser and the
    terminal panel, and hides its progress behind a background shell. Don't use `claude --bg` either: Claude Code moves
    background sessions into their own worktree, so their edits would never reach this checkout. If the subagent ends in

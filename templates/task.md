@@ -34,6 +34,7 @@ from a real input through actual owners to an observable result; state the risk 
 
 ## Validation
 
-<!-- Evidence for behavior and reuse constraints; baseline failures and unverified conditions. -->
+<!-- Plan per acceptance condition: the cheapest evidence that would catch its regression. Reuse constraints, baseline
+failures, and unverified conditions. -->
 
 ## Decisions

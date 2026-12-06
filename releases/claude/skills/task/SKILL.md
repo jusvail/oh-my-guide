@@ -39,8 +39,10 @@ further approval round. It does not cover commit, push, publish, or global insta
 
 1. Review the full diff for scope creep, unnecessary structure, and duplicated state, and fix regressions you
    introduced.
-2. Map every acceptance condition to evidence from the final worktree. Re-run checks only where code changed or a
-   concern remains.
+2. Map every acceptance condition to evidence from the final worktree by carrying out the task's `Validation` plan; a
+   condition the plan does not cover gets its evidence by the same rule Guide uses. Add or re-run a check only where a
+   planned one was inconclusive or found a problem, or code changed after it ran, and record each addition in
+   `Validation`.
 3. When everything is verified, set `completed`, move the file to `.tasks/archive/YYYY-MM/`, and refresh the index.
 4. If explicitly required subjective review or evidence you cannot obtain remains, keep the task `active`, record the
    pending condition, report the exact manual flow, and end the turn instead of waiting.
