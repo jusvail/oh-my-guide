@@ -12,9 +12,7 @@ usage: tasks.py index [--check]          write .tasks/index.md from the open tas
                                          waits for, until the next change
        tasks.py archive <id> [status]    end a task (completed unless given) and move it to archive/YYYY-MM/
        tasks.py waiting                  the tasks awaiting the user or another task
-       tasks.py plan                     ready tasks that may run side by side: their paths overlap neither each
-                                         other nor uncommitted files
-       tasks.py commit <id> [-m message] stage the paths that became dirty since the task went active, its file and
+       tasks.py commit <id> [-m message] stage the paths that became dirty while the task was active, its file and
                                          the index; with -m also commit them
        tasks.py doctor                   records that have drifted: size, Current state length, stale dates, the index
 
@@ -242,6 +240,36 @@ def matched(patterns, files):
     return {path for path in files for pattern in patterns if fnmatch.fnmatch(path, pattern) or path.startswith(pattern.rstrip("/") + "/")}
 
 
+def touched(task, files):
+    """The files a task's `paths:` globs match, plus its literal paths that do not exist yet."""
+    patterns = task.items("paths")
+    return matched(patterns, files) | {pattern for pattern in patterns if not any(ch in pattern for ch in "*?[")}
+
+
+def note(tasks, name, paths):
+    """Write a dirty-set note under the gitignored .tasks/runtime/."""
+    runtime = os.path.join(tasks, "runtime")
+    os.makedirs(runtime, exist_ok=True)
+    if not os.path.exists(os.path.join(runtime, ".gitignore")):
+        replace(os.path.join(runtime, ".gitignore"), "*\n")
+    replace(os.path.join(runtime, name), "\n".join(sorted(paths)) + "\n")
+
+
+def warn_overlap(base, tasks, task):
+    """Say, without refusing, where a starting task's paths meet another active task or uncommitted files."""
+    uncommitted = dirty(base)
+    files = set((git(base, "ls-files") or "").split("\n")) | uncommitted
+    mine = touched(task, files)
+    for other in open_tasks(tasks):
+        if other.id != task.id and other.status == "active":
+            shared = sorted(mine & touched(other, files))
+            if shared:
+                print(f"tasks: warning: {task.id} shares paths with active {other.id}: {', '.join(shared[:5])}", file=sys.stderr)
+    shared = sorted(mine & uncommitted)
+    if shared:
+        print(f"tasks: warning: {task.id} paths already uncommitted: {', '.join(shared[:5])}", file=sys.stderr)
+
+
 # Commands
 
 
@@ -352,12 +380,9 @@ def command_set(arguments):
             sys.exit("tasks: --awaiting user|<task-id> [note]")
         front.update(awaiting=rest[0], awaiting_note=" ".join(rest[1:]))
     if status == "active" and task.status != "active":
+        warn_overlap(base, tasks, task)
         # What was already uncommitted when the work began stays out of the task's commit.
-        runtime = os.path.join(tasks, "runtime")
-        os.makedirs(runtime, exist_ok=True)
-        if not os.path.exists(os.path.join(runtime, ".gitignore")):
-            replace(os.path.join(runtime, ".gitignore"), "*\n")
-        replace(os.path.join(runtime, task.id + ".dirty"), "\n".join(sorted(dirty(base))) + "\n")
+        note(tasks, task.id + ".dirty", dirty(base))
     task.write(front)
     write_index(tasks)
 
@@ -371,6 +396,8 @@ def archive(base, tasks, task, status):
     if not tracked or git(base, "mv", os.path.relpath(task.path, base), os.path.relpath(destination, base)) is None:
         os.replace(task.path, destination)
     write_index(tasks)
+    if os.path.exists(os.path.join(tasks, "runtime", task.id + ".dirty")):
+        note(tasks, task.id + ".done", dirty(base))
     print(os.path.relpath(destination))
 
 
@@ -391,42 +418,22 @@ def command_waiting(arguments):
             print(f"{task.id}  awaiting {task.front['awaiting']}: {task.front.get('awaiting_note', '')}")
 
 
-def command_plan(arguments):
-    base, tasks = ledger()
-    files = set((git(base, "ls-files") or "").split("\n")) | dirty(base)
-    uncommitted = dirty(base)
-    ready = [task for task in open_tasks(tasks) if task.status == "ready" and task.queue == "current" and not task.front.get("awaiting")]
-    taken, side_by_side, later = set(), [], []
-    for task in ready:
-        patterns = task.items("paths")
-        if not patterns:
-            later.append((task, "no paths recorded"))
-            continue
-        touched = matched(patterns, files) | {pattern for pattern in patterns if not any(ch in pattern for ch in "*?[")}
-        blocked = [dependency for dependency in task.items("depends_on") if os.path.exists(os.path.join(tasks, "open", dependency + ".md"))]
-        if blocked:
-            later.append((task, "waits for " + ", ".join(blocked)))
-        elif touched & uncommitted:
-            later.append((task, "uncommitted: " + ", ".join(sorted(touched & uncommitted)[:3])))
-        elif touched & taken:
-            later.append((task, "overlaps: " + ", ".join(sorted(touched & taken)[:3])))
-        else:
-            taken |= touched
-            side_by_side.append(task)
-    print("Side by side: " + (", ".join(task.id for task in side_by_side) or "none"))
-    for task, reason in later:
-        print(f"After them: {task.id} ({reason})")
-
-
 def command_commit(arguments):
     base, tasks = ledger()
     if not arguments:
         sys.exit("tasks: commit <id> [-m message]")
     task = find_task(tasks, arguments[0], archived=True)
-    noted = os.path.join(tasks, "runtime", task.id + ".dirty")
-    before = set(read(noted).split("\n")) if os.path.exists(noted) else set()
-    ledger_paths = {os.path.relpath(path, base) for path in (task.path, os.path.join(tasks, "index.md"))}
-    paths = sorted((dirty(base) - before) | (ledger_paths & dirty(base)))
+    start, end = (os.path.join(tasks, "runtime", task.id + suffix) for suffix in (".dirty", ".done"))
+    before = set(read(start).split("\n")) if os.path.exists(start) else set()
+    now = dirty(base)
+    # Paths that became dirty only after the task ended belong to later work.
+    window = set(read(end).split("\n")) & now if os.path.exists(end) else now
+    # Of the ledger, only this task's file (both places, for an archive move) and the index; other tasks' files are
+    # their own commits' business.
+    own = (task.path, os.path.join(tasks, "open", task.id + ".md"), os.path.join(tasks, "index.md"))
+    ledger_paths = {os.path.relpath(path, base) for path in own}
+    records = os.path.relpath(tasks, base) + "/"
+    paths = sorted({path for path in window - before if not path.startswith(records)} | (ledger_paths & now))
     if not paths:
         sys.exit(f"tasks: nothing of {task.id} to stage")
     # A removal already staged (a git mv's source) is committed but cannot be added again.
@@ -469,7 +476,7 @@ def command_doctor(arguments):
 COMMANDS = {
     "index": command_index, "brief": command_brief, "list": command_list, "show": command_show, "find": command_find,
     "new": command_new, "set": command_set, "archive": command_archive, "waiting": command_waiting,
-    "plan": command_plan, "commit": command_commit, "doctor": command_doctor,
+    "commit": command_commit, "doctor": command_doctor,
 }
 
 

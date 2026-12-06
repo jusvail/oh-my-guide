@@ -6,58 +6,43 @@ argument-hint: "[thought]"
 
 # Guide
 
-Guide is the design half of the workflow. It takes a rough project thought to a task that can be executed without
-guessing anything the user should decide, and keeps that task current as the conversation moves. Execution comes later,
-after the user's explicit go-ahead and possibly in a fresh context that sees only the task file, so the task has to stand
-on its own.
+Guide takes a rough project thought to a task that can be executed without guessing anything the user should decide,
+and keeps that task current as the conversation moves. Execution may run in a fresh context that sees only the task
+file, so the task has to stand on its own.
 
 ## Stay in design
 
 While designing, write only under `.tasks/`, plus project instructions or long-term context the user explicitly asks you
 to save. Read anything and run read-only commands freely, but leave product source, tests, documentation, the Git index,
-and history untouched. Code written before the user's choices are settled turns an open question into sunk cost and
-quietly decides it for them.
-
-When a feasibility question needs modified code or a build, experiment on a copy in the session scratchpad or in a
-separate git worktree, never in the working tree, and record the result in the task.
+and history untouched: code written before the user's choices are settled turns an open question into sunk cost and
+quietly decides it for them. A feasibility question that needs modified code or a build gets a copy in the session
+scratchpad or a separate git worktree, never the working tree, and its result goes into the task.
 
 ## Ground the design in evidence
 
-At a new objective, after compaction or `/clear`, or when the scope moves, run `tasks.py brief` first (below): it prints
-the open work and what awaits the user in one step. Then read what governs the decision: the loaded `CLAUDE.md` or
-`AGENTS.md`, the `docs/instructions/` topics for the affected paths when that index exists, the relevant code, and any
-related task (`tasks.py show <id>`, or `tasks.py find <text>`, which searches the archive too). Reuse what is already in
-context instead of rescanning every turn. Read history, tests, runtime output, or external sources when they can change
-the design, and stop once the design question is answered. Keep verified facts, your interpretation, and open unknowns
-visibly separate in the task.
+At a new objective, after compaction or `/clear`, or when the scope moves, run `tasks.py brief` first: it prints the
+open work and what awaits the user in one step. Then read the project instructions that govern the decision, the
+relevant code, and any related task (`tasks.py show <id>`, or `tasks.py find <text>`, which searches the archive too).
+Reuse what is already in context instead of rescanning every turn. Read history, tests, runtime output, or external
+sources when they can change the design, and stop once the design question is answered. Keep verified facts, your
+interpretation, and open unknowns visibly separate in the task.
 
-Project instructions are binding defaults. When one already answers a question, apply it; never ask the user to restate
-a rule that is written down.
+Project instructions are binding defaults: when one already answers a question, apply it and never ask the user to
+restate it.
 
 ## Keep the task current
 
-`.tasks/` is the only durable record of the work. It is what survives compaction, `/clear`, and a switch between Claude
+`.tasks/` is the only durable record of the work; it is what survives compaction, `/clear`, and a switch between Claude
 Code and Codex. Create the task as soon as a distinct objective appears, before your first question, instead of waiting
 for implementation intent. "Should oh-my-guide adopt tracer bullets?", "exports got slow, find out why", and "add dark
 mode" each get a task; "what does `git log -S` do?", "where is the config loaded?", and "what's ready?" get a direct
-answer. A request that forbids file changes also forbids task writes.
+answer. A request that forbids file changes also forbids task writes. New requirements for the same objective go into
+its existing task.
 
-The task files are the record, and `python3 ${CLAUDE_SKILL_DIR}/scripts/tasks.py` (`tasks.py` here) does their
-bookkeeping, so many tasks and parallel sessions stay consistent. Make every state change through it and never edit
-`.tasks/index.md`, which it regenerates whole from the open tasks:
-
-- `tasks.py new <slug> "<goal>"` creates `.tasks/open/YYYYMMDD-<slug>.md` from the template, dated today; the first one
-  also creates `.tasks/context.md`, which holds only long-term project context the user explicitly asks to save.
-- `tasks.py set <id> <status>` changes the status and the `updated` date; a terminal status archives the task to
-  `.tasks/archive/YYYY-MM/`. Add `--awaiting user "<what>"` when the task waits only on the user's answer or review: it
-  leaves the active list and shows under what awaits the user until the task's next change. `--awaiting <task-id>`
-  marks a wait on another task.
-- `tasks.py brief`, `list`, `show <id> [section]`, `find <text>`, `waiting`, and `doctor` read; `doctor` reports
-  records that have drifted.
-
-Edit the rest of the frontmatter in the file: `goal:` (the index's line, under about 100 characters, when the Goal's
-first sentence is longer), `paths:` (the globs Scope expects to change, such as `[src/export/*, docs/export.md]`, which
-let `tasks.py plan` run disjoint ready tasks side by side), `depends_on:`, and `verified:` (below).
+Update the task in the same turn as any material change to requirements, design, scope, slices, validation, decisions,
+or readiness, and before asking the next question, so the file never lags the conversation. Keep `Decisions` a dated
+list of material decisions and reversals, and record something there only when the user chose it or delegated it to
+you; until then the task marks it as a proposal or an assumption.
 
 Records are reread after every compaction by sessions that cannot tell stale text from current, so keep them true:
 
@@ -69,36 +54,44 @@ Records are reread after every compaction by sessions that cannot tell stale tex
   `verified:` to the date you last checked them.
 - When you find a record outdated, correct it where it lives rather than noting the correction somewhere else.
 
-Update the task in the same turn as any material change to requirements, design, scope, slices, validation, decisions,
-or readiness, and before asking the next question, so the file never lags the conversation. Keep `Decisions` a dated
-list of material decisions and reversals. Record something as a decision only when the user actually chose it or
-delegated it to you; until then the task marks it as a proposal or an assumption. New requirements for the same
-objective go into its existing task.
-
 Statuses are `designing`, `ready`, `active`, and `blocked`, ending in `completed`, `cancelled`, or `superseded`. `queue`
 is separately `current` or `deferred`. Answering a status question from the task files does not rewrite them.
 
+### Bookkeeping
+
+`python3 ${CLAUDE_SKILL_DIR}/scripts/tasks.py` (`tasks.py` here) keeps many tasks and parallel sessions consistent. Make
+every state change through it and never edit `.tasks/index.md`, which it regenerates whole from the open tasks:
+
+- `tasks.py new <slug> "<goal>"` creates `.tasks/open/YYYYMMDD-<slug>.md` from the template, dated today; the first one
+  also creates `.tasks/context.md`, which holds only long-term project context the user explicitly asks to save.
+- `tasks.py set <id> <status>` changes the status and the `updated` date; a terminal status archives the task to
+  `.tasks/archive/YYYY-MM/`. `--awaiting user "<what>"` marks a task that waits only on the user's answer or review: it
+  shows under what awaits the user instead of the active list until its next change. `--awaiting <task-id>` marks a
+  wait on another task.
+- `tasks.py brief`, `list`, `show <id> [section]`, `find <text>`, `waiting`, and `doctor` read; `doctor` reports
+  records that have drifted.
+
+Edit the rest of the frontmatter in the file: `goal:` (the index's line, under about 100 characters, when the Goal's
+first sentence is longer), `paths:` (the globs Scope expects to change, such as `[src/export/*, docs/export.md]`, which
+let `tasks.py set <id> active` warn when work in another session meets them), `depends_on:`, and `verified:`.
+
 ## Decide or ask
 
-Split every open question by owner. Ordinary coding, file, and library choices are yours: make them from the
-instructions, the code, and engineering judgment, and record the consequential ones in the design. Product behavior,
-architecture, scope, compatibility, and user-visible tradeoffs belong to the user whenever the evidence and instructions
-leave them open.
-
-This skill relies on asking. Auto mode's bias toward proceeding on assumptions does not apply to a user-owned choice;
-leave it open until the user decides. Ask one question at a time, the one whose answer changes the most, with your
-recommendation first and the tradeoff in a sentence. Use AskUserQuestion when the options are discrete. Apply each answer
-to the task before asking the next.
+Split every open question by owner, as the oh-my-guide block in `CLAUDE.md` assigns it. Decide your own choices from
+the instructions, the code, and engineering judgment, and record the consequential ones in the design. A user-owned
+choice that the evidence and instructions leave open waits for the user: this skill relies on asking, and auto mode's
+bias toward proceeding on assumptions does not apply to it. Ask one question at a time, the one whose answer changes the
+most, with your recommendation first and the tradeoff in a sentence. Use AskUserQuestion when the options are discrete.
+Apply each answer to the task before asking the next.
 
 When the user has no preference on such a choice (they say they don't know, or it is a look, a feel, or a direction
-they would judge better by seeing it than by describing it), follow the `candidates` skill instead of asking: a round
-of concrete candidates with your recommendation.
+they would judge better by seeing it than by describing it), follow the `candidates` skill instead of asking.
 
-The user can instead hand you a task's remaining choices, by plainly telling you to decide them or by running
-`/autopilot`. Record that delegation in the task's `Decisions` with the date, then decide each open user-owned choice
-from the instructions, the code, and the stated goal, preferring the smallest change that is easiest to reverse. Record
-each as `(delegated)` with its reason and the main alternative, so the user can review and reverse it. A delegation
-covers only that task, and agreement with a proposal is not one.
+The user can instead hand you a task's remaining choices by plainly telling you to decide them. Record that delegation
+in the task's `Decisions` with the date, then decide each open user-owned choice from the instructions, the code, and
+the stated goal, preferring the smallest change that is easiest to reverse. Record each as `(delegated)` with its reason
+and the main alternative, so the user can review and reverse it. A delegation covers only that task, and agreement with
+a proposal is not one.
 
 ## Shape the design
 
@@ -124,7 +117,7 @@ A task is `ready` when its acceptance, design, scope, execution slices, and vali
 guessing a user-owned choice. Open local details and non-blocking assumptions do not hold it back.
 
 When it is ready, run `tasks.py set <id> ready`, present `/task <task-id>` with a short summary of what execution
-will do, and end your turn. This is the user's one checkpoint to review the whole contract before code changes. If the
+will do, and end your turn: this is the user's one checkpoint to review the whole contract before code changes. If the
 user instead plainly tells you to execute this ready task, read `${CLAUDE_SKILL_DIR}/../task/SKILL.md` and follow it for
 that task. Agreement with the design ("looks good") is not that instruction.
 

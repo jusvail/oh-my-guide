@@ -4,7 +4,7 @@ Keep this package project-independent and make only the requested bounded change
 
 ## Canonical package
 
-- `releases/claude/skills/` owns exactly the Guide, Redesign, Candidates, Task, Quick, Reduce, Autopilot, Ship, Debugging, and
+- `releases/claude/skills/` owns exactly the Guide, Redesign, Candidates, Task, Quick, Reduce, Ship, Debugging, and
   AST-Grep Skills; `releases/claude/default-guide.md` owns the marked default-Guide block for the global `CLAUDE.md`. Do
   not add a Claude Code Agent, plugin, hook, output style, or settings change unless the user requests it; the one
   requested hook is the opt-in SessionStart hook that prints `tasks.py brief`.
@@ -18,10 +18,9 @@ Keep this package project-independent and make only the requested bounded change
 
 Keep the two releases behaviorally equivalent while each follows its runtime's idiom: Claude text states rules once with
 their reasons and relies on Claude Code's built-in behavior; Codex text targets GPT models. Changing one release must
-not change the other's installed effects. The one deliberate difference: Claude Code autopilot waits until no other
-Claude Code session in the repository is busy and runs each item in a fresh foreground subagent at high effort, with `parallel` running
-disjoint items side by side in worktrees, while Codex autopilot runs its items one at a time in the current session,
-because Codex exposes no stable session status and its Skill hands no work to subagents.
+not change the other's installed effects. The one deliberate difference: Claude Code `/task` with several ids runs each
+in a fresh foreground subagent at high effort, while Codex runs them one at a time in the current session, because its
+Skill hands no work to subagents.
 
 Claude Code installation may own only its listed Skills, its manifest, the marked block in the global `CLAUDE.md`, and,
 with `--session-brief`, the one SessionStart hook in its `settings.json`; a plain `--claude` removes that hook.
