@@ -3,6 +3,7 @@ id: YYYYMMDD-short-slug
 status: designing
 queue: current
 depends_on: []
+paths: []
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
 ---

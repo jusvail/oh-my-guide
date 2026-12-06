@@ -17,7 +17,7 @@ enter the default Guide conversation.
 - Explicit `candidates <choice>` and `surprise <choice>` use the Candidates section of `references/guide.md`.
 - `task <YYYYMMDD-short-slug>` uses `references/task.md` to execute or resume that ready task. An unambiguous natural-
   language instruction to execute an identified ready task is equivalent; vague assent is not.
-- Explicit `quick <request>`, `reduce <scope>`, `autopilot [items]`, and `ship [message]` use their sections of
+- Explicit `quick <request>`, `reduce <scope>`, `autopilot [parallel] [items]`, and `ship [message]` use their sections of
   `references/task.md` and carry only their stated authority. Specific utility requests also use execution guidance
   without expanding their effects.
 - Unsupported explicit modes return concise usage.

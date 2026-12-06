@@ -4,13 +4,15 @@ set -euo pipefail
 shopt -s nullglob
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
-usage="Usage: install.sh --claude|--codex|--check"
+usage="Usage: install.sh --claude [--session-brief]|--codex|--check"
 task_template="${root}/templates/task.md"
+task_tool="${root}/scripts/tasks.py"
 
 claude_release="${root}/releases/claude"
 claude_skills=(guide redesign candidates task quick reduce autopilot ship debugging ast-grep)
 claude_user_only=(redesign task quick reduce autopilot ship)
-claude_assets=("skills/guide/assets/task.md" "skills/autopilot/scripts/sessions.py")
+claude_assets=("skills/guide/assets/task.md" "skills/guide/scripts/tasks.py" "skills/autopilot/scripts/sessions.py")
+claude_task_tool="skills/guide/scripts/tasks.py"
 claude_block_start='<!-- oh-my-guide:claude-default:start -->'
 claude_block_end='<!-- oh-my-guide:claude-default:end -->'
 
@@ -22,6 +24,7 @@ codex_owned=(
     "references/task.md"
     "assets/task.md"
     "scripts/ship-project.sh"
+    "scripts/tasks.py"
 )
 codex_block_start='<!-- oh-my-guide:codex-default:start -->'
 codex_block_end='<!-- oh-my-guide:codex-default:end -->'
@@ -74,6 +77,8 @@ check_claude_sources()
     [[ "${expected}" == "${actual}" ]] || fail "Claude Code release files differ from the owned file list."
     cmp -s -- "${task_template}" "${claude_release}/skills/guide/assets/task.md" || \
         fail "Claude Code task template differs from templates/task.md."
+    cmp -s -- "${task_tool}" "${claude_release}/${claude_task_tool}" || \
+        fail "Claude Code task tool (also the session-brief hook's command) differs from scripts/tasks.py."
     check_bootstrap "${claude_release}/default-guide.md" "${claude_block_start}" "${claude_block_end}"
 }
 
@@ -94,6 +99,9 @@ check_codex_sources()
     grep -Fq -- 'description:' "${file}" || fail "Missing Codex Skill description."
     [[ -x "${skill_root}/scripts/ship-project.sh" ]] || fail "Codex Ship helper must be executable."
     cmp -s -- "${task_template}" "${skill_root}/assets/task.md" || fail "Codex task template differs from templates/task.md."
+    cmp -s -- "${task_tool}" "${skill_root}/scripts/tasks.py" || fail "Codex task tool differs from scripts/tasks.py."
+    grep -Fq -- 'tasks.py brief' "${root}/releases/codex/default-guide.md" || \
+        fail "Codex default Guide bootstrap must run the task brief."
     check_bootstrap "${root}/releases/codex/default-guide.md" "${codex_block_start}" "${codex_block_end}"
     grep -Fq -- 'Do not ask the user to enter' "${root}/releases/codex/default-guide.md" || \
         fail "Invalid Codex default Guide bootstrap."
@@ -110,6 +118,9 @@ check_sources()
     check_codex_sources
 
     [[ -f "${task_template}" ]] || fail "Missing task template."
+    command -v python3 > /dev/null || fail "The task tool needs python3."
+    python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1])' "${task_tool}" || \
+        fail "The task tool does not parse: ${task_tool}"
     [[ -f "${root}/templates/instructions/README.md" ]] || fail "Missing instruction template."
     grep -Fqx -- '.tmp/' "${root}/.gitignore" || fail "Project scratch directory must be ignored."
 
@@ -239,8 +250,58 @@ write_manifest()
     mv -- "${tmp}" "${manifest}"
 }
 
+# Add the SessionStart hook that prints the task brief, or remove the one an earlier install added; nothing else in
+# settings.json changes. The hook is recognized by its command, which runs the installed task tool's brief.
+set_session_brief()
+{
+    local settings="$1"
+    local command="$2"
+    local wanted="$3"
+
+    [[ ! -L "${settings}" ]] || fail "Refusing to replace a settings symlink: ${settings}"
+    python3 - "${settings}" "${command}" "${wanted}" <<'PY' || fail "Cannot update the session-brief hook in ${settings}"
+import json, os, sys, tempfile
+
+path, command, wanted = sys.argv[1], sys.argv[2], sys.argv[3] == "true"
+ours = lambda hook: hook.get("command", "").endswith('/skills/guide/scripts/tasks.py" brief')
+if not os.path.exists(path):
+    if not wanted:
+        sys.exit(0)
+    settings = {}
+else:
+    with open(path, encoding="utf-8") as file:
+        settings = json.load(file)
+    if not isinstance(settings, dict):
+        sys.exit(f"{path} is not a JSON object")
+before = json.dumps(settings)
+hooks = settings.setdefault("hooks", {})
+groups = []
+for group in hooks.get("SessionStart", []):
+    kept = [hook for hook in group.get("hooks", []) if not ours(hook)]
+    if kept or not group.get("hooks"):
+        groups.append(dict(group, hooks=kept) if "hooks" in group else group)
+if wanted:
+    groups.append({"hooks": [{"type": "command", "command": command}]})
+if groups:
+    hooks["SessionStart"] = groups
+else:
+    hooks.pop("SessionStart", None)
+if not hooks:
+    settings.pop("hooks")
+if json.dumps(settings) != before or not os.path.exists(path):
+    handle, temporary = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".settings.")
+    with os.fdopen(handle, "w", encoding="utf-8") as file:
+        json.dump(settings, file, indent=2)
+        file.write("\n")
+    if os.path.exists(path):
+        os.chmod(temporary, os.stat(path).st_mode & 0o777)
+    os.replace(temporary, path)
+PY
+}
+
 install_claude()
 {
+    local session_brief="$1"
     local claude_dir manifest instructions relative owned_path name dir destination
     local owned=() previous=()
 
@@ -289,8 +350,14 @@ install_claude()
     prepend_instruction_block "${instructions}" "${claude_block_start}" "${claude_block_end}" \
         "${claude_release}/default-guide.md"
 
+    set_session_brief "${claude_dir}/settings.json" \
+        "python3 \"${claude_dir}/${claude_task_tool}\" brief" "${session_brief}"
+
     printf 'Installed %s Claude Code Skills into %s and activated default Guide in %s.\n' \
         "${#claude_skills[@]}" "${claude_dir}/skills" "${instructions}"
+    if [[ "${session_brief}" == "true" ]]; then
+        printf 'Added the SessionStart hook that prints the task brief to %s.\n' "${claude_dir}/settings.json"
+    fi
 }
 
 install_codex()
@@ -348,14 +415,14 @@ install_codex()
         "${codex_skill_name}" "${skill_target}" "${active_file}"
 }
 
-[[ "$#" -eq 1 ]] || fail "${usage}"
 check_sources
 
-case "$1" in
+case "$*" in
     --check)
         printf 'Package is valid: %s Claude Code Skills and one Codex Skill.\n' "${#claude_skills[@]}"
         ;;
-    --claude) install_claude ;;
+    --claude) install_claude false ;;
+    "--claude --session-brief") install_claude true ;;
     --codex) install_codex ;;
     *) fail "${usage}" ;;
 esac

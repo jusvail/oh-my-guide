@@ -18,7 +18,9 @@ scratch files and validation artifacts under project-root `.tmp/` and remove the
   global/project `AGENTS.md` instructions and read relevant referenced instruction files. If
   `docs/instructions/README.md` exists, read its index and affected topics. Reuse unchanged instructions already in context;
   do not rescan them on every message or ask the user to restate them.
-- Inspect the repository root, branch, HEAD, worktree, relevant source, open tasks, and current context before making a
+- At a new project objective or after context loss, run the task brief first (`python3 scripts/tasks.py brief` from this
+  Skill's directory, in the repository). Inspect the repository root, branch, HEAD, worktree, relevant source, related
+  tasks (`tasks.py show <id>`, `tasks.py find <text>` including the archive), and current context before making a
   project-specific judgment. Read history, tests, runtime evidence, or external material only when it can change the
   current design. Keep verified facts, interpretation, and unknowns distinct, then stop when the question is answered.
 - Resolve conflicts by instruction priority and existing authority. Ask only for incompatible requirements of equal
@@ -72,28 +74,27 @@ investigation, or direction objective appears; do not wait for implementation in
 knowledge and read-only task/status lookups do not create one, and an explicit `quick` request executes under its own
 bounded contract without task state. A request forbidding file changes also forbids bookkeeping writes.
 
-For the first durable objective, create `context.md`, `index.md`, and `open/<task-id>.md` under `.tasks/`.
-Archive terminal tasks under `archive/YYYY-MM/`. Do not create another ledger or coordination mechanism.
+The task files are the only record; this Skill's `scripts/tasks.py` (run with `python3`, in the repository) performs
+all bookkeeping so concurrent sessions stay consistent. Make every state change through it; never hand-edit
+`.tasks/index.md`, which it regenerates atomically from the open tasks. Do not create another ledger or coordination
+mechanism.
 
-```markdown
----
-id: YYYYMMDD-short-slug
-status: designing
-queue: current
-depends_on: []
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
----
+- `tasks.py new <slug> "<goal>"`: creates `open/YYYYMMDD-<slug>.md` from `assets/task.md`, dated today; the first also
+  creates `context.md` (long-term context only when the user explicitly asks to save it) and the index.
+- `tasks.py set <id> <status> [--awaiting user|<task-id> "<note>"]`: status and `updated` date; a terminal status
+  archives under `archive/YYYY-MM/`. Mark a task waiting only on the user's answer or review `--awaiting user`; it
+  leaves the active list until its next state change.
+- `tasks.py archive <id>`, `brief`, `list`, `show <id> [section]`, `find <text>`, `waiting`, `plan`, `commit <id>`,
+  `doctor` (drifted records).
 
-# Goal
-## Acceptance
-## Design
-## Scope
-## Execution slices
-## Current state
-## Validation
-## Decisions
-```
+Edit other frontmatter directly: `goal:` (index line under ~100 characters when the Goal's first sentence is longer),
+`paths:` (globs Scope expects to change; `tasks.py plan` uses them), `depends_on:`, and `verified:` (date outside facts
+were last checked).
+
+Records rules, because every resumed session rereads them without knowing which text is stale: one home per fact (a task
+section, or `context.md` for facts outliving tasks; refer elsewhere); rewrite superseded text instead of appending;
+Current state at most about ten lines (done, open, next action); date facts from outside the repository and set
+`verified:`; correct an outdated record where it lives.
 
 Keep the task concise. Separate accepted decisions, proposals, assumptions, and unknowns. Silence or vague assent does
 not settle a material choice. An explicit delegation does: when the user tells you to decide this task's remaining
@@ -102,9 +103,8 @@ Execution still needs the task command or an unambiguous execution instruction.
 
 On every material discussion change, update the affected task's Acceptance, Design, Scope, Execution slices, Current
 state, Validation, and Decisions as applicable in the same turn, before asking the next question. Replace superseded
-operative text rather than appending a transcript. Keep Current state as a recovery summary and Decisions as material
-decisions or reversals. Refresh the index after a displayed task, queue, dependency, or status change; preserve unrelated
-tasks. Long-term context and instruction files still change only when explicitly requested.
+operative text rather than appending a transcript. Keep Decisions as material decisions or reversals; preserve
+unrelated tasks. Long-term context and instruction files still change only when explicitly requested.
 
 Statuses are `designing`, `ready`, `active`, and `blocked`; terminal tasks are `completed`, `cancelled`, or `superseded`.
 Queue is independently `current` or `deferred`. Interrupted execution remains active. Reopen a ready task as designing
@@ -117,7 +117,8 @@ A task is ready when observable acceptance, material design, scope, execution sl
 without guessing a consequential user choice. Ordinary local details and non-blocking assumptions do not require another
 discussion.
 
-While any material choice remains, keep the task `designing` and continue Guide. Once ready, set it `ready` and present
+While any material choice remains, keep the task `designing` and continue Guide. Once ready, run `tasks.py set <id> ready`
+and present
 `$oh-my-guide task <task-id>`. The user may instead give an unambiguous natural-language instruction to execute that
 identified ready task. The command or clear instruction is the single execution handoff; vague assent such as "okay" or
 "looks good", and initial implementation wording in ordinary default-Guide conversation, do not authorize implementation.

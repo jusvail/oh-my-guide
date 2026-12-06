@@ -28,11 +28,30 @@ owners, checkpoints, or handoff records.
 
 A task at `.tasks/open/YYYYMMDD-short-slug.md` records Goal, Acceptance, Design, Scope, Execution slices, Current state,
 Validation, and concise Decisions. Status is designing, ready, active, or blocked; queue is independently current or
-deferred. Terminal tasks move to `.tasks/archive/YYYY-MM/`.
+deferred. Terminal tasks move to `.tasks/archive/YYYY-MM/`. The frontmatter can also carry `goal:` (the index line),
+`paths:` (the globs the task expects to change), `awaiting:` with `awaiting_note:` (the user or a task it waits on), and
+`verified:` (when its outside facts were last checked).
 
-Apply every material discussion change to the affected task in the same turn before asking the next question. Replace
-superseded operative text and keep Current state as a recovery summary, not a transcript. Refresh the index when a displayed
-entry changes. Context and instruction saves still require an explicit request; reading status alone does not rewrite it.
+The task files are the only record; `tasks.py` (stdlib Python 3, shipped in both releases) does the bookkeeping, so many
+tasks and concurrent sessions stay consistent and nobody edits the index by hand:
+
+- `index` regenerates `.tasks/index.md`, one table row per open task, atomically, so any session may run it at any time.
+- `brief` prints the active, ready, and blocked tasks with their Current state, and what awaits the user, in about 2 KB.
+  Guide and execution read it first at a new objective and after compaction or `/clear`.
+- `list`, `show <id> [section]`, `find <text>` (archive included), and `waiting` read.
+- `new <slug>`, `set <id> <status> [--awaiting user|<task-id> note]`, and `archive <id>` own the frontmatter, dates, the
+  archive move, and the index. A task awaiting the user leaves the active list.
+- `plan` lists the ready tasks whose `paths` overlap neither each other nor uncommitted files.
+- `commit <id> [-m message]` stages the paths that became dirty since the task went active, its file, and the index; the
+  dirty set it notes in gitignored `.tasks/runtime/` is a commit aid, not a lock. It commits only with `-m`, which a
+  route uses only when it already has commit authority.
+- `doctor` flags oversized tasks, a Current state over about ten lines, old `verified:` dates, stale active tasks, and
+  index drift.
+
+Apply every material discussion change to the affected task in the same turn before asking the next question. Records
+follow a few rules: one home per fact, rewrite instead of append, a Current state of about ten lines, outside facts
+dated, and an outdated record corrected where it lives. Context and instruction saves still require an explicit request;
+reading status alone does not rewrite it.
 
 Mark a task ready only when acceptance, material design, scope, slices, and validation are executable without guessing a
 user-owned choice. Guide then presents `/task <id>` in Claude Code or `$oh-my-guide task <id>` in Codex; that command or a
@@ -84,26 +103,35 @@ choice for those items to the agent, and authorizes one local commit per complet
 - The run pushes once at the end and never pulls, rebases, forces, or chooses a remote. It finishes with one report of
   the outcome, commit, changed paths, and delegated decisions for each item.
 - Run without items, it resumes the open tasks that record an autopilot delegation.
+- `autopilot parallel` runs the ready items `tasks.py plan` lists side by side at the same time, at most the number the
+  project's instructions give (else 2), each in its own git worktree committing on its branch. The run merges the
+  branches back one at a time (regenerating the index when it is the only conflict) and runs the combined checks once
+  per batch. Overlapping items fall back to running one at a time. Nothing is locked; the task files are the
+  coordination.
 
 Outside autopilot, telling Guide to decide a task's remaining choices delegates just that task; execution still waits for
 the task command.
 
 The runtimes differ in one deliberate way. Claude Code autopilot never runs alongside other work: before each item it
 waits until no other Claude Code session in the repository is busy (read from `claude agents --json`), and then it runs
-the item in a fresh foreground subagent of the autopilot session at high effort. Each item starts with a fresh context
+the item in a fresh foreground subagent of the autopilot session at high effort; with `parallel`, disjoint items run in
+subagents in their own worktrees, several at once. Each item starts with a fresh context
 and the session's tools, and its progress shows live in the session. Decisions are made while preparing the items, at
 the session's own effort; the items mostly build and check, where more reasoning only adds time. Items use the autopilot
 session's permission mode, so start autopilot in auto mode; otherwise every approval prompt pauses the run. Codex
-exposes no stable session status, so Codex autopilot runs the items in its current session without waiting. Claude Code
+exposes no stable session status and its Skill hands no work to subagents, so Codex autopilot runs the items one at a
+time in its current session without waiting, `parallel` included. Claude Code
 autopilot cannot see Codex sessions.
 
 ## Claude Code
 
 The release contains ten personal Skills and one marked block in the global `CLAUDE.md`. It adds no Agent, plugin,
-hook, output style, or settings change.
+output style, or settings change, and a hook only on request: `--session-brief` adds a SessionStart hook that prints
+`tasks.py brief` on startup, resume, `/clear`, and compaction, and nothing outside a repository with `.tasks/`.
 
 - The `CLAUDE.md` block routes project objectives into Guide without a command and carries the engineering preferences.
   It omits rules Claude Code already enforces, such as commit authority and scratch-file placement.
+- `guide` carries `tasks.py` and the task template; `task` and `autopilot` call the same copy.
 - `guide` is the only workflow Skill Claude invokes on its own. It runs in the main conversation, writes only `.tasks/`
   while designing, and states that it relies on asking, so auto mode does not turn user-owned choices into assumptions.
 - `/redesign`, `/task`, `/quick`, `/reduce`, `/autopilot`, and `/ship` are user-only (`disable-model-invocation`), so
@@ -126,6 +154,8 @@ Commands:
 - `/autopilot [items or task ids]` — decide, execute, commit, and push a list one item at a time, each in a fresh
   high-effort foreground subagent whose progress shows in the session, after the other sessions in the repository are
   done.
+- `/autopilot parallel [items or task ids]` — the same, running items with disjoint `paths` side by side in worktrees
+  and merging them back.
 - `/ship [message]` — stage all current changes, commit, and push.
 
 Claude Code's `cleanupPeriodDays` setting handles old transcripts. The text is written for current Claude models: each
@@ -136,10 +166,11 @@ rule is stated once with its reason, and Claude Code's built-in behavior is not 
 The release contains one Skill, `oh-my-guide`, and no custom Agent, plugin, or slash command. Installation adds a marked
 global instruction block that silently routes natural project requests into Guide. Pure general knowledge and read-only
 lookups remain direct; project objectives create and continuously update tasks. Confirmed ready-task implementation
-proceeds in the current runtime.
+proceeds in the current runtime. Codex has no equivalent of the session-brief hook, so the block tells the agent to run
+the Skill's `scripts/tasks.py brief` first in a repository with `.tasks/`, at session start and after context loss.
 
-Explicit `$oh-my-guide guide`, `redesign`, `task`, `quick`, `reduce`, `autopilot`, and `ship` remain optional shortcuts
-with the same semantics as above; Codex autopilot runs its items in the current session. Skill instructions operate
+Explicit `$oh-my-guide guide`, `redesign`, `task`, `quick`, `reduce`, `autopilot [parallel]`, and `ship` remain optional
+shortcuts with the same semantics as above; Codex autopilot runs its items one at a time in the current session. Skill instructions operate
 under Codex's sandbox and approval policy.
 
 The Codex instructions target GPT-5.6 Sol and GPT-6 Astra without selecting a model; Codex uses the user's runtime choice.
@@ -159,10 +190,17 @@ Install the Claude Code release globally:
 bash scripts/install.sh --claude
 ```
 
+Add the opt-in SessionStart hook that prints the task brief:
+
+```bash
+bash scripts/install.sh --claude --session-brief
+```
+
 Claude Code installation writes the Skills into `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/`, records them in
 `.oh-my-guide-manifest` there, and places one marked block at the start of `CLAUDE.md` in the same directory. It refuses to
 replace a same-named Skill it does not own, removes Skills it owned that the release no longer ships, and preserves other
-Skills, content outside the block, settings, and plugins.
+Skills, content outside the block, settings, and plugins. With `--session-brief` it adds its one hook to `settings.json`
+there; a plain `--claude` removes that hook again, and no other setting changes.
 
 Cloud sessions (Claude Code on the web, `claude --cloud`, and routines) don't read your local `~/.claude`. Give them the
 same install through the cloud environment's **Setup script**, in the environment settings at claude.ai/code:

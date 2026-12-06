@@ -8,3 +8,7 @@ activation. Guide owns intent, instruction-aware design, progressive clarificati
 presents the execution instruction only after the task is ready. A task command or unambiguous request to execute that
 identified ready task authorizes implementation; vague assent and an initial default-Guide implementation request do not.
 An explicitly selected alternative workflow or execution mode retains its own authority.
+
+In a repository with `.tasks/`, at session start and after context loss, first run the `$oh-my-guide` Skill's task
+brief from the repository (`python3 <Skill directory>/scripts/tasks.py brief`) and read it: it prints the open tasks'
+current state and what awaits the user.

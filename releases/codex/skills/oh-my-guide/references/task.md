@@ -40,20 +40,26 @@ Preserve unrelated work and the runtime's sandbox and approval policy.
 
 ## Task execution
 
-Use the task ID supplied explicitly or unambiguously identified by the conversation. If multiple tasks are plausible,
-ask only for the missing identity.
+Use the task ID supplied explicitly or unambiguously identified by the conversation (`tasks.py list` shows the open
+ones). If multiple tasks are plausible, ask only for the missing identity. `tasks.py` is this Skill's
+`scripts/tasks.py`, run with `python3` in the repository; every state change goes through it as Guide describes. After
+context loss, run `tasks.py brief` and reread the task before continuing.
 
 1. Read `.tasks/open/<task-id>.md`. Report a missing contract or an archived terminal task; do not silently recreate or
    rerun it.
 2. A `designing` task is not executable; return to Guide for the remaining design and confirmation. For `ready`, `active`,
    or `blocked`, recheck live blockers and continue only when the accepted contract is executable.
-3. Set executable work active. Explicit invocation or an unambiguous request to execute this identified ready task
+3. Run `tasks.py set <task-id> active`; it also notes the paths already uncommitted, so `tasks.py commit <task-id>`
+   later stages only this task's work. Explicit invocation or an unambiguous request to execute this identified ready task
    authorizes accepted edits, validation, and necessary task updates.
 4. Respect dependencies only while their results are real prerequisites.
-5. Merge progress into one update per turn or execution batch, changing only affected sections. Update the index only
-   when its displayed entries change.
-6. After acceptance is implemented and verified, mark completed, move to `.tasks/archive/YYYY-MM/`, and update the index.
-   Keep only explicitly required user review or unavailable required evidence pending, as described below.
+5. Merge progress into one update per turn or execution batch, changing only affected sections. A return to Guide is
+   `tasks.py set <task-id> designing` (or `blocked`, with `--awaiting user "<question>"` when only the user unblocks it).
+6. After acceptance is implemented and verified, run `tasks.py archive <task-id>` (completed, moved to
+   `.tasks/archive/YYYY-MM/`, index refreshed). Keep only explicitly required user review or unavailable required
+   evidence pending, as described below.
+7. When the user authorizes a commit of this task, `tasks.py commit <task-id>` stages exactly the paths dirtied since it
+   went active, its task file, and the index; inspect the printed list, then commit.
 
 ## Quick execution
 
@@ -98,8 +104,9 @@ Missing GUI access blocks only that evidence. Complete independent implementatio
 the exact unverified manual flow. Never claim a build proves visual equivalence or missing evidence proves a deletion safe.
 
 Subjective user acceptance is pending only when explicitly required. If required objective evidence is unavailable,
-leave that condition pending too. Keep an existing task active with the condition, finish the turn without polling, and
-resume when evidence arrives. If all accepted conditions are verified, archive normally without an extra review gate.
+leave that condition pending too. Keep an existing task active with the condition and mark it with
+`tasks.py set <task-id> active --awaiting user "<manual flow>"`, finish the turn without polling, and resume when
+evidence arrives. If all accepted conditions are verified, archive normally without an extra review gate.
 
 ## Autopilot
 
@@ -113,12 +120,13 @@ installation, or discarding work. Ask the user nothing during the run.
 2. Prepare every item before executing any. Follow Guide's grounding and task-writing rules, but decide instead of
    asking and continue instead of handing off. Merge items with the same objective and reuse a matching open task. In
    every task, record the autopilot delegation with its date and decide its open material choices under the core
-   contract's delegation rule. Set each task `ready` and refresh the index.
-3. Execute the items one at a time in the given order; reorder only for a real dependency. For each item, record
-   `git status --porcelain`, then execute the task under Task execution in this session.
-4. If the task is archived as completed, stage the paths that became dirty during this item, the task's file, and
-   `.tasks/index.md`, and commit them with a repository-style message naming the task id and the delegated decisions. A
-   path that was already uncommitted before the item started stays out of its commit, even if the item changed it.
+   contract's delegation rule. Record the `paths:` each Scope expects to change and run `tasks.py set <task-id> ready`.
+3. Execute the items one at a time in the given order; reorder only for a real dependency. Execute each task under Task
+   execution in this session; its `tasks.py set <task-id> active` notes the paths already uncommitted.
+4. If the task is archived as completed, run `tasks.py commit <task-id> -m "<message>"` with a repository-style message
+   naming the task id and the delegated decisions. It commits the paths that became dirty during this item, the task's
+   file, and `.tasks/index.md`; a path that was already uncommitted before the item started stays out, even if the item
+   changed it.
 5. If an item cannot finish (it needs authority outside autopilot, unavailable access or evidence, an unresolvable
    conflict with a recorded decision or instruction, or an irreversible effect outside the worktree), set it `blocked`
    with the reason, leave its changes uncommitted, block items that depend on it, and continue with the rest.
@@ -128,7 +136,8 @@ installation, or discarding work. Ask the user nothing during the run.
    result and anything still uncommitted, blocked, or unverified.
 
 Codex autopilot runs every item in the current session and does not wait for other sessions: Codex exposes no stable
-session status to check.
+session status to check. `autopilot parallel [items]` therefore runs its items one at a time too, ready tasks that
+`tasks.py plan` lists side by side first, with the same per-item commits.
 
 ## Specific utility requests
 

@@ -6,27 +6,33 @@ Keep this package project-independent and make only the requested bounded change
 
 - `releases/claude/skills/` owns exactly the Guide, Redesign, Candidates, Task, Quick, Reduce, Autopilot, Ship, Debugging, and
   AST-Grep Skills; `releases/claude/default-guide.md` owns the marked default-Guide block for the global `CLAUDE.md`. Do
-  not add a Claude Code Agent, plugin, hook, output style, or settings change unless the user requests it.
+  not add a Claude Code Agent, plugin, hook, output style, or settings change unless the user requests it; the one
+  requested hook is the opt-in SessionStart hook that prints `tasks.py brief`.
 - `releases/codex/skills/oh-my-guide/` owns exactly one Codex Skill; `releases/codex/default-guide.md` owns its silent
   default-Guide bootstrap. Do not add a Codex Agent, plugin, custom slash command, or second Codex Skill.
-- `templates/task.md` is the task template; both releases carry byte-identical copies. `templates/instructions/` and
-  the Codex Ship helper retain their current ownership.
-- `scripts/install.sh` is the only installation entry point. `--claude` targets only Claude Code, `--codex` targets only
-  Codex, and `--check` validates both.
+- `templates/task.md` is the task template and `scripts/tasks.py` (stdlib Python 3) the task bookkeeping tool; both
+  releases carry byte-identical copies of each, Claude Code's inside the Guide Skill. `templates/instructions/` and the
+  Codex Ship helper retain their current ownership.
+- `scripts/install.sh` is the only installation entry point. `--claude` targets only Claude Code (`--session-brief` adds
+  the hook), `--codex` targets only Codex, and `--check` validates both.
 
 Keep the two releases behaviorally equivalent while each follows its runtime's idiom: Claude text states rules once with
 their reasons and relies on Claude Code's built-in behavior; Codex text targets GPT models. Changing one release must
 not change the other's installed effects. The one deliberate difference: Claude Code autopilot waits until no other
-Claude Code session in the repository is busy and runs each item in a fresh foreground subagent at high effort, while
-Codex autopilot runs its items in the current session, because Codex exposes no stable session status.
+Claude Code session in the repository is busy and runs each item in a fresh foreground subagent at high effort, with `parallel` running
+disjoint items side by side in worktrees, while Codex autopilot runs its items one at a time in the current session,
+because Codex exposes no stable session status and its Skill hands no work to subagents.
 
-Claude Code installation may own only its listed Skills, its manifest, and the marked block in the global `CLAUDE.md`.
+Claude Code installation may own only its listed Skills, its manifest, the marked block in the global `CLAUDE.md`, and,
+with `--session-brief`, the one SessionStart hook in its `settings.json`; a plain `--claude` removes that hook.
 Codex installation may own only its `oh-my-guide` Skill, manifest, and marked global instruction block. Preserve
 unrelated Skills, all user instruction content outside the marked blocks, configuration, settings, plugins, and project
 instructions.
 
 Do not add a reasoning-phase command, framework profile, project path, compatibility alias, execution lock, checkpoint,
-runtime owner, or routine acceptance gate. `.tasks/` remains the only durable coordination contract.
+runtime owner, or routine acceptance gate. `.tasks/` remains the only durable coordination contract: the task files are
+the record, `tasks.py` derives the index from them, and the dirty set it notes in gitignored `.tasks/runtime/` is a
+commit aid, not a lock.
 
 Do not write outside the opened repository unless the user explicitly requests that external effect. Put every implicit
 scratch copy, screenshot, log, and generated validation artifact under root `.tmp/` and remove it after use.

@@ -23,11 +23,13 @@ separate git worktree, never in the working tree, and record the result in the t
 
 ## Ground the design in evidence
 
-At a new objective, after compaction or `/clear`, or when the scope moves, read what governs the decision: the loaded
-`CLAUDE.md` or `AGENTS.md`, the `docs/instructions/` topics for the affected paths when that index exists, the relevant
-code, and `.tasks/index.md` with any related open task. Reuse what is already in context instead of rescanning every
-turn. Read history, tests, runtime output, or external sources when they can change the design, and stop once the design
-question is answered. Keep verified facts, your interpretation, and open unknowns visibly separate in the task.
+At a new objective, after compaction or `/clear`, or when the scope moves, run `tasks.py brief` first (below): it prints
+the open work and what awaits the user in one step. Then read what governs the decision: the loaded `CLAUDE.md` or
+`AGENTS.md`, the `docs/instructions/` topics for the affected paths when that index exists, the relevant code, and any
+related task (`tasks.py show <id>`, or `tasks.py find <text>`, which searches the archive too). Reuse what is already in
+context instead of rescanning every turn. Read history, tests, runtime output, or external sources when they can change
+the design, and stop once the design question is answered. Keep verified facts, your interpretation, and open unknowns
+visibly separate in the task.
 
 Project instructions are binding defaults. When one already answers a question, apply it; never ask the user to restate
 a rule that is written down.
@@ -40,17 +42,38 @@ for implementation intent. "Should oh-my-guide adopt tracer bullets?", "exports 
 mode" each get a task; "what does `git log -S` do?", "where is the config loaded?", and "what's ready?" get a direct
 answer. A request that forbids file changes also forbids task writes.
 
-The first task in a project also creates `.tasks/index.md` and a `.tasks/context.md` holding only a heading;
-`context.md` is for long-term project context the user explicitly asks to save, while task facts belong in the task.
-Tasks live at `.tasks/open/YYYYMMDD-short-slug.md` and follow the template at `${CLAUDE_SKILL_DIR}/assets/task.md`; the
-index lists open tasks by queue and status, and terminal tasks move to `.tasks/archive/YYYY-MM/`.
+The task files are the record, and `python3 ${CLAUDE_SKILL_DIR}/scripts/tasks.py` (`tasks.py` here) does their
+bookkeeping, so many tasks and parallel sessions stay consistent. Make every state change through it and never edit
+`.tasks/index.md`, which it regenerates whole from the open tasks:
+
+- `tasks.py new <slug> "<goal>"` creates `.tasks/open/YYYYMMDD-<slug>.md` from the template, dated today; the first one
+  also creates `.tasks/context.md`, which holds only long-term project context the user explicitly asks to save.
+- `tasks.py set <id> <status>` changes the status and the `updated` date; a terminal status archives the task to
+  `.tasks/archive/YYYY-MM/`. Add `--awaiting user "<what>"` when the task waits only on the user's answer or review: it
+  leaves the active list and shows under what awaits the user until the task's next change. `--awaiting <task-id>`
+  marks a wait on another task.
+- `tasks.py brief`, `list`, `show <id> [section]`, `find <text>`, `waiting`, and `doctor` read; `doctor` reports
+  records that have drifted.
+
+Edit the rest of the frontmatter in the file: `goal:` (the index's line, under about 100 characters, when the Goal's
+first sentence is longer), `paths:` (the globs Scope expects to change, such as `[src/export/*, docs/export.md]`, which
+let `tasks.py plan` run disjoint ready tasks side by side), `depends_on:`, and `verified:` (below).
+
+Records are reread after every compaction by sessions that cannot tell stale text from current, so keep them true:
+
+- One home per fact: a fact lives in one section of one task, or in `context.md` when it outlives the task; elsewhere,
+  refer to it.
+- Rewrite instead of appending: replace superseded text in place. The task is a contract, not a transcript.
+- Keep `Current state` a recovery summary of about ten lines at most: what is done, what is open, the next action.
+- Date facts from outside the repository (versions, prices, external services, the user's environment) and set
+  `verified:` to the date you last checked them.
+- When you find a record outdated, correct it where it lives rather than noting the correction somewhere else.
 
 Update the task in the same turn as any material change to requirements, design, scope, slices, validation, decisions,
-or readiness, and before asking the next question, so the file never lags the conversation. Rewrite superseded text in
-place; the task is a contract, not a transcript. Keep `Current state` a short recovery summary and `Decisions` a dated
+or readiness, and before asking the next question, so the file never lags the conversation. Keep `Decisions` a dated
 list of material decisions and reversals. Record something as a decision only when the user actually chose it or
-delegated it to you; until then the task marks it as a proposal or an assumption. Refresh the index when a listed task,
-status, queue, or dependency changes. New requirements for the same objective go into its existing task.
+delegated it to you; until then the task marks it as a proposal or an assumption. New requirements for the same
+objective go into its existing task.
 
 Statuses are `designing`, `ready`, `active`, and `blocked`, ending in `completed`, `cancelled`, or `superseded`. `queue`
 is separately `current` or `deferred`. Answering a status question from the task files does not rewrite them.
@@ -100,7 +123,7 @@ covers only that task, and agreement with a proposal is not one.
 A task is `ready` when its acceptance, design, scope, execution slices, and validation let someone implement it without
 guessing a user-owned choice. Open local details and non-blocking assumptions do not hold it back.
 
-When it is ready, set the status, refresh the index, present `/task <task-id>` with a short summary of what execution
+When it is ready, run `tasks.py set <id> ready`, present `/task <task-id>` with a short summary of what execution
 will do, and end your turn. This is the user's one checkpoint to review the whole contract before code changes. If the
 user instead plainly tells you to execute this ready task, read `${CLAUDE_SKILL_DIR}/../task/SKILL.md` and follow it for
 that task. Agreement with the design ("looks good") is not that instruction.
