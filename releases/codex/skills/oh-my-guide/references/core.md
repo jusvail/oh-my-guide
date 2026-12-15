@@ -60,8 +60,9 @@ choice remains open, equally authoritative requirements conflict, or proceeding 
 at a time, starting with the one whose answer changes the most.
 
 Use `request_user_input_async` or the host's equivalent question tool. For discrete choices, including yes/no and
-candidate picks, supply clickable options with your recommendation first and explain the tradeoff in one sentence.
-Allow a free-form answer. Only fall back to a question in the final reply if no question tool can deliver it.
+candidate picks, supply clickable options. Put your recommendation first as the default. Append the literal suffix
+` (Recommended)` to that option's label only, in every language. Explain the tradeoff in one sentence and allow a
+free-form answer. Only fall back to a question in the final reply if no question tool can deliver it.
 
 An async acknowledgement means the question was sent. The answer arrives in a user message. Continue independent
 work, then keep the turn open with the host's interruptible wait (such as `clock.sleep`) until the user responds.
