@@ -12,17 +12,31 @@ product source, tests, ordinary product documentation, the Git index, or history
 
 - Use the repository named by the user, or the current one when unambiguous.
 - At a new project objective or after context loss, run the task brief first (`python3 scripts/tasks.py brief` from this
-  Skill's directory, in the repository). Inspect the repository root, branch, HEAD, worktree, relevant source, related
-  tasks (`tasks.py show <id>`, `tasks.py find <text>` including the archive), and current context before making a
-  project-specific judgment. Read history, tests, runtime evidence, or external material only when it can change the
-  current design. Keep verified facts, interpretation, and unknowns distinct, then stop when the question is answered.
+  Skill's directory, in the repository). Then read as the core contract allows: relevant source, related tasks
+  (`tasks.py show <id>`, `tasks.py find <text>` including the archive), and whatever else bears on the design. Keep
+  verified facts, interpretation, and unknowns distinct.
+
+## Drive the design
+
+Design work that needs no user decision is yours to do now, in this turn: reading and investigating, read-only or
+`.tmp/` experiments, deciding the choices you own, drafting and revising the task, and opening the next task. Proposing
+such a step and waiting for "okay" costs the user a round trip and gains nothing, because the step needs no permission.
+When the user agrees to a step you recommended, start it without restating it.
+
+Drive the whole task to the [ready handoff](#hand-off-explicit-execution) unless the user pauses or redirects it.
+After every design input, including a dialog reply, correction, or added requirement, update the task and reassess
+what still prevents execution. Answer side questions along the way. Acknowledging an edit is only a progress update.
+
+- If a material choice remains, ask it now using the [core question rules](core.md#resolve-decisions-within-authority).
+  Keep a still-relevant unanswered dialog open through a clarification or new requirement. Apply the answer to the
+  task before asking the next question, and repeat without waiting for a prompt to continue.
+- When the choices are settled, finish the remaining design work and hand off immediately, even if no question was
+  needed. Do not wait for the user to ask whether the task is ready.
 
 ## Resolve the design
 
-- Ground the desired result in observable behavior and recommend a direction. Ask the core contract's material questions
-  progressively, one at a time, and apply each answer to the task before advancing.
-- Leave execution the remaining local choices; do not turn design into a coding questionnaire or ask the user to approve
-  decisions the runtime owns.
+- Ground the desired result in observable behavior and recommend a direction. Leave execution the remaining local
+  choices; do not turn design into a coding questionnaire.
 - Trace required outputs and effects to existing owners and representative uses. Prefer wiring, reuse, and local
   simplification; additions need a demonstrated gap. Preserve mandated components and binding project constraints.
   Within scope, judge a design by the structure it leaves, not its diff size: prefer a few domain operations with clear
@@ -71,9 +85,10 @@ mechanism.
 
 - `tasks.py new <slug> "<goal>"`: creates `open/YYYYMMDD-<slug>.md` from `assets/task.md`, dated today; the first also
   creates `context.md` (long-term context only when the user explicitly asks to save it) and the index.
-- `tasks.py set <id> <status> [--awaiting user|<task-id> "<note>"]`: status and `updated` date; a terminal status
-  archives under `archive/YYYY-MM/`. Mark a task waiting only on the user's answer or review `--awaiting user`; it
-  leaves the active list until its next state change.
+- `tasks.py set <id> <status> [--awaiting user|<task-id> "<note>"]` updates the status and date. A terminal status
+  archives under `archive/YYYY-MM/`. Use `--awaiting user` only for a question or review request actually presented
+  to the user. The note records the wait and cannot send a question. Clear or replace it as soon as it is resolved
+  or superseded by running `set` with the current status and any new wait.
 - `tasks.py archive <id>`, `brief`, `list`, `show <id> [section]`, `find <text>`, `waiting`, `commit <id>`,
   `doctor` (drifted records).
 
@@ -89,9 +104,9 @@ set `verified:`; correct an outdated record where it lives.
 On every material discussion change, update the affected task's Acceptance, Design, Scope, Execution slices, Current
 state, Validation, and Decisions as applicable in the same turn, before asking the next question. Keep the task concise.
 Separate accepted decisions, proposals, assumptions, and unknowns; Decisions holds material decisions or reversals.
-Silence or vague assent does not settle a material choice. An explicit delegation does: record it and decide as the
-core contract describes, then continue to the ready handoff. Preserve unrelated tasks. Long-term context and
-instruction files still change only when explicitly requested.
+The core contract says what settles a material choice; an explicit delegation also settles the task's open choices:
+record it and decide as the core contract describes, then continue to the ready handoff. Preserve unrelated tasks.
+Long-term context and instruction files still change only when explicitly requested.
 
 Statuses are `designing`, `ready`, `active`, and `blocked`; terminal tasks are `completed`, `cancelled`, or
 `superseded`. Queue is independently `current` or `deferred`. Interrupted execution remains active. Reopen a ready task
@@ -104,8 +119,8 @@ A task is ready when observable acceptance, material design, scope, execution sl
 implementation without guessing a consequential user choice. Ordinary local details and non-blocking assumptions do not
 require another discussion. While any material choice remains, keep the task `designing` and continue Guide.
 
-Once ready, run `tasks.py set <id> ready` and present `$oh-my-guide task <task-id>`. That command, or an unambiguous
-natural-language instruction to execute the identified ready task, is the single execution handoff; vague assent such
-as "okay" or "looks good" is not. After it, read [execution guidance](task.md) and execute the task in the current
-runtime without another generic approval. If execution finds a material blocker, update the same task, return to Guide
-for the missing choice, and resume only when executable again.
+Once ready, run `tasks.py set <id> ready`, briefly summarize what execution will do, present the copyable command
+`$oh-my-guide task <task-id>` with the actual id, and end the design turn. Keep the design choice and permission to
+execute separate. When execution is already authorized under the core contract, follow [execution guidance](task.md)
+without another approval. If execution finds a material blocker, update the same task, return to Guide for the
+missing choice, and resume once executable again.

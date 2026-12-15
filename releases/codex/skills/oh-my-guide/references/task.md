@@ -81,6 +81,26 @@ broader exploration only when explicitly requested, within its stated coverage a
 investigated, modified, verified, and uninvestigated coverage; no exhaustive-search claim or deletion quota is required.
 A supported no-change result is valid.
 
+## Debugging
+
+Find the root cause before changing code; a fix aimed at the symptom leaves the cause in place and usually hides it.
+
+1. Establish the failure: read the complete error, warning, stack trace, and affected runtime state; reproduce it with
+   exact steps; inspect the relevant diff, configuration, environment, and recent changes. If it does not reproduce,
+   collect the missing evidence instead of guessing.
+2. Locate the source: trace the symptom's data, calls, resources, or state back to the owner that introduced it.
+   Compare against the closest working implementation in the repository. On a multi-component path, observe input,
+   output, configuration, and state at each boundary before choosing a fix.
+3. Test one hypothesis at a time ("X is the root cause because Y") with the cheapest observation or reversible
+   experiment that changes one variable. If it fails, return to the evidence instead of stacking a workaround on it.
+4. Fix the real owner within scope and the route's authority, then rerun the original observation and the
+   final-worktree checks the change needs. If the failure remains, revise the hypothesis with the new evidence and
+   continue.
+
+Keep going while a useful evidence-gathering step remains. Stop only when none does, necessary access or information is
+missing, or the next step would change scope or need new authority; then report the failed assumption and the
+remaining gap. Do not repeat the same repair without new evidence.
+
 ## Pending evidence
 
 Follow the core GUI validation contract. Subjective user acceptance is pending only when explicitly required; required

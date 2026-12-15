@@ -12,11 +12,13 @@ enter the default Guide conversation.
 
 - With no explicit mode, use `references/guide.md`. A pure general-knowledge question or read-only task/status lookup
   may remain direct, but a distinct project design, change, investigation, or direction objective enters Guide and
-  maintains durable task state. Initial implementation wording does not skip Guide's ready-task handoff.
+  maintains durable task state.
 - Explicit `guide <thought>` and `redesign <objective>` use `references/guide.md` and remain design-only.
 - Explicit `candidates <choice>` and `surprise <choice>` use the Candidates section of `references/guide.md`.
-- `task <YYYYMMDD-short-slug> [...]` uses `references/task.md` to execute or resume those ready tasks in order. An
-  unambiguous natural-language instruction to execute an identified ready task is equivalent; vague assent is not.
+- `task <YYYYMMDD-short-slug> [...]` uses `references/task.md` to execute or resume those ready tasks in order; the core
+  contract's execution authority says what else is equivalent.
+- Diagnosing a bug, build failure, runtime exception, unexpected behavior, or failing check follows the Debugging
+  section of `references/task.md` within the current route; a fix still needs that route's authority.
 - Explicit `quick <request>`, `reduce <scope>`, and `ship [message]` use their sections of
   `references/task.md` and carry only their stated authority. Specific utility requests also use execution guidance
   without expanding their effects.

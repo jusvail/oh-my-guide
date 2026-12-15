@@ -17,8 +17,9 @@ specific than this package default. Guide and execution both rely on this contra
   `docs/instructions/README.md` exists, read its index and affected topics. Before editing, recheck the instructions
   governing the affected paths. Reuse unchanged instructions already in context; do not rescan them on every message,
   and never ask the user to repeat an available rule.
-- Read evidence that can change the current decision. Check relevant worktree changes before editing; read history only
-  for historical questions and task state for resumption. Do not perform a full repository preflight for every request.
+- Read anything and run read-only commands freely when they bear on the current decision: source, tasks, history,
+  tests, runtime output, or external material. Reuse what is already in context and stop once the question is answered.
+  Check relevant worktree changes before editing.
 - Keep verified facts separate from assumptions and interpretation.
 - Use the cheapest bounded observation or disposable experiment for a solution-changing unknown.
 
@@ -49,12 +50,23 @@ specific than this package default. Guide and execution both rely on this contra
 
 ## Resolve decisions within authority
 
-Apply instruction priority and existing user authorization before treating a conflict as a blocker. Ask only when
-equally authoritative requirements cannot be reconciled, a material choice about product behavior, architecture, scope,
-compatibility, or another user-visible tradeoff is missing, or proceeding needs new authority. Decide ordinary coding,
-file-level, library-usage, and other local implementation details yourself from the accepted design, instructions,
-repository conventions, and evidence; never ask about them. When the user must decide, ask one direct, highest-impact
-question at a time and apply its answer before advancing. Continue independent work meanwhile.
+Decide the choices you own yourself: ordinary coding, file-level, library-usage, and other local implementation
+details, from the accepted design, instructions, repository conventions, and evidence. Record the consequential ones
+and never ask about them. Apply instruction priority and existing user authorization before treating a conflict as a
+blocker, and look for the answer in the conversation, the tasks, and the instructions before asking.
+
+The user owns product behavior, architecture, scope, compatibility, and other user-visible tradeoffs. Ask when such a
+choice remains open, equally authoritative requirements conflict, or proceeding needs new authority. Ask one question
+at a time, starting with the one whose answer changes the most.
+
+Use `request_user_input_async` or the host's equivalent question tool. For discrete choices, including yes/no and
+candidate picks, supply clickable options with your recommendation first and explain the tradeoff in one sentence.
+Allow a free-form answer. Only fall back to a question in the final reply if no question tool can deliver it.
+
+An async acknowledgement means the question was sent. The answer arrives in a user message. Continue independent
+work, then keep the turn open with the host's interruptible wait (such as `clock.sleep`) until the user responds.
+If the host cannot wait, resume from the pending question on the next message. Never duplicate a live question or
+treat a timeout, silence or a preselected option as an answer. A yes to a specific recommendation settles that choice.
 
 A user may delegate a task's open material choices to you: explicitly for one task in Guide ("you decide"). The task's
 Decisions record that delegation with its date. While it is recorded, decide each open material choice of that task from
@@ -63,9 +75,9 @@ it, and record each as `(delegated)` with its reason and the main rejected alter
 instructions, and mandated components stay binding. Agreement with a proposal is not a delegation.
 
 Execution authority comes from an explicit execution mode or specific utility request, or from an unambiguous
-instruction to execute an identified ready task. Vague assent and initial implementation wording in ordinary
-default-Guide conversation do not authorize implementation. Explicit design-only and read-only requests never authorize
-it. Granted authority persists across turns; do not ask for it again.
+instruction to execute an identified ready task. Vague assent such as "okay" or "looks good", a settled design choice,
+and initial implementation wording in ordinary default-Guide conversation do not authorize implementation. Explicit
+design-only and read-only requests never authorize it. Granted authority persists across turns; do not ask for it again.
 
 ## Preserve user authority
 
