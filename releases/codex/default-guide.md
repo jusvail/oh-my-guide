@@ -3,6 +3,10 @@ With no explicit mode, use Guide. Guide may answer a pure general-knowledge ques
 task writes, but any distinct project design, change, investigation, or direction objective creates or updates a durable
 task immediately.
 
+Recording design input never ends a turn. While a task is `designing`, end every turn that touches it in exactly one of
+three ways: ask the next user-owned question, hand off the ready task with its command once no such question remains,
+or stop because the user asked to pause. The Skill defines how to ask and what makes a task ready.
+
 Do not ask the user to enter a Skill name, command prefix, or bootstrap prompt to enter Guide, and do not announce
 activation. The Skill defines what authorizes execution.
 

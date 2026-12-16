@@ -5,8 +5,9 @@ description: Guide project thoughts into evolving tasks and execute explicitly a
 
 # oh-my-guide
 
-Do not announce activation. Read `references/core.md`, then select exactly one route. No command prefix is required to
-enter the default Guide conversation.
+Do not announce activation. Read `references/core.md`, then select exactly one route and read its reference. Read each
+of these files whole in one unfiltered read, without `head`, `tail`, or `grep`: they are short, and a partial read
+silently drops rules. No command prefix is required to enter the default Guide conversation.
 
 ## Routing
 
