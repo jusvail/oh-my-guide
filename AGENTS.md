@@ -4,10 +4,10 @@ Keep this package project-independent and make only the requested bounded change
 
 ## Canonical package
 
-- `releases/claude/skills/` owns exactly the Guide, Redesign, Candidates, Task, Quick, Reduce, Ship, Debugging, and
-  AST-Grep Skills; `releases/claude/default-guide.md` owns the marked default-Guide block for the global `CLAUDE.md`. Do
-  not add a Claude Code Agent, plugin, hook, output style, or settings change unless the user requests it; the one
-  requested hook is the opt-in SessionStart hook that prints `tasks.py brief`.
+- `releases/claude/skills/` owns exactly the Guide, Redesign, Candidates, Task, Handoff, Quick, Reduce, Ship,
+  Debugging, and AST-Grep Skills; `releases/claude/default-guide.md` owns the marked default-Guide block for the global
+  `CLAUDE.md`. Do not add a Claude Code Agent, plugin, hook, output style, or settings change unless the user requests
+  it; the one requested hook is the opt-in SessionStart hook that prints `tasks.py brief`.
 - `releases/codex/skills/oh-my-guide/` owns exactly one Codex Skill; `releases/codex/default-guide.md` owns its silent
   default-Guide bootstrap. Do not add a Codex Agent, plugin, custom slash command, or second Codex Skill.
 - `templates/task.md` is the task template and `scripts/tasks.py` (stdlib Python 3) the task bookkeeping tool; both

@@ -40,15 +40,16 @@ nobody edits the index by hand:
 
 ## Claude Code
 
-The release contains nine personal Skills and one marked block in the global `CLAUDE.md`. It adds no Agent, plugin,
+The release contains ten personal Skills and one marked block in the global `CLAUDE.md`. It adds no Agent, plugin,
 output style, or settings change, and a hook only on request: `--session-brief` adds a SessionStart hook that prints
 `tasks.py brief` on startup, resume, `/clear`, and compaction, and nothing outside a repository with `.tasks/`.
 
 - The `CLAUDE.md` block routes project objectives into Guide without a command and carries the engineering preferences.
 - `guide` carries `tasks.py` and the task template, and is the only workflow Skill Claude invokes on its own.
   `candidates` (Guide follows it when the user has no preference), `debugging`, and `ast-grep` also load by description.
-- `/redesign`, `/task`, `/quick`, `/reduce`, and `/ship` are user-only (`disable-model-invocation`), so Claude cannot
-  start execution by itself. `/ship` pre-approves only `git add -A`, `git commit`, and `git push`.
+- `/redesign`, `/task`, `/handoff`, `/quick`, `/reduce`, and `/ship` are user-only (`disable-model-invocation`), so
+  Claude cannot start execution or a handoff by itself. `/ship` pre-approves only `git add -A`, `git commit`, and
+  `git push`.
 
 Commands:
 
@@ -56,6 +57,9 @@ Commands:
 - `/candidates [choice]`, `/candidates surprise [choice]` — show candidates to pick from, or pick and go on.
 - `/task <task-id> [task-id ...]` — execute or resume ready tasks; several run in order, each in a fresh subagent. A
   task file is the whole contract, so `/clear` followed by `/task <task-id>` executes it in a fresh context.
+- `/handoff [task-id]` — bring every open task this session worked on current, so a fresh session continues from the
+  task files alone; work or discussion without a task gets one first. It writes only under `.tasks/` and prints the
+  commands for the fresh session.
 - `/quick <request>` — execute a small change.
 - `/reduce <scope>` — perform scoped reduction.
 - `/ship [message]` — stage all current changes, commit, and push.
@@ -68,9 +72,9 @@ behavior is not restated. Claude Code's `cleanupPeriodDays` setting handles old 
 The release contains one Skill, `oh-my-guide`, and no custom Agent, plugin, or slash command. Installation adds a marked
 global instruction block that silently routes project requests into Guide and, since Codex has no session-brief hook,
 tells the agent to run the Skill's `scripts/tasks.py brief` first in a repository with `.tasks/`. Explicit
-`$oh-my-guide guide`, `redesign`, `candidates`, `task`, `quick`, `reduce`, and `ship` are optional shortcuts with the
-same semantics; `task` with several ids runs them one at a time in the current session, under Codex's sandbox and
-approval policy.
+`$oh-my-guide guide`, `redesign`, `candidates`, `task`, `handoff`, `quick`, `reduce`, and `ship` are optional shortcuts
+with the same semantics; `task` with several ids runs them one at a time in the current session, under Codex's sandbox
+and approval policy, and `handoff` runs only when the user asks for it.
 
 The Codex instructions target GPT-5.6 Sol and GPT-6 Astra without selecting a model; Codex uses the user's runtime
 choice. Static package checks and installation checks establish structure and packaging, not model behavior or prompt

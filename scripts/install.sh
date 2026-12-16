@@ -9,8 +9,8 @@ task_template="${root}/templates/task.md"
 task_tool="${root}/scripts/tasks.py"
 
 claude_release="${root}/releases/claude"
-claude_skills=(guide redesign candidates task quick reduce ship debugging ast-grep)
-claude_user_only=(redesign task quick reduce ship)
+claude_skills=(guide redesign candidates task handoff quick reduce ship debugging ast-grep)
+claude_user_only=(redesign task handoff quick reduce ship)
 claude_assets=("skills/guide/assets/task.md" "skills/guide/scripts/tasks.py")
 claude_task_tool="skills/guide/scripts/tasks.py"
 claude_block_start='<!-- oh-my-guide:claude-default:start -->'

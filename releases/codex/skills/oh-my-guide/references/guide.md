@@ -113,6 +113,37 @@ Statuses are `designing`, `ready`, `active`, and `blocked`; terminal tasks are `
 as designing only when a material choice returns. After context loss, resume from the task and current evidence without
 repeating settled questions. Answer task/status questions from existing task state without rewriting it.
 
+## Session handoff
+
+Explicit `handoff [task-id]` prepares a fresh session to continue without this conversation. Perform it only on that
+explicit request; do not start or propose one yourself. The task file is the handoff document: write only under
+`.tasks/`, create no other record, do not continue implementation or design, and do not stage or commit.
+
+Without an id, cover everything this session holds:
+
+- Every open task it worked on, however many. A task it completed is archived and needs nothing.
+- Project work or discussion without a task, including a `quick` change in progress: create its task with
+  `tasks.py new` and fill it under the rules above. Keep it `designing` unless its contract is already executable; then
+  run `tasks.py set <task-id> ready`.
+- Nothing durable (general knowledge, lookups): report that there is nothing to hand off and write nothing.
+
+With an id, cover only that task. An existing task keeps its status.
+
+For each covered task:
+
+1. Reconcile the file with the worktree. Compare `git status` and the diff with Execution slices and check off what is
+   actually done. Rewrite Current state as the recovery summary: done, open, the exact next action, and every
+   half-finished or uncommitted edit by path.
+2. Move what only this conversation holds into its home: user choices to Decisions, changed requirements to Acceptance
+   or Design, and every approach that was tried and failed to Design with the reason it failed, so the next session
+   does not repeat it.
+3. Reread the file as a session with no other context. Add whatever that session would have to ask or rediscover.
+
+Run `tasks.py doctor` and fix what it reports for the covered tasks. Finish with the copyable commands for a new
+session, using the actual ids: `$oh-my-guide task <task-id> [...]` for `ready`, `active`, and `blocked` tasks, all in
+one command, and `$oh-my-guide guide <task-id>` for each `designing` task. End the turn there; this route does not
+continue to the ready handoff.
+
 ## Hand off explicit execution
 
 A task is ready when observable acceptance, material design, scope, execution slices, and validation permit

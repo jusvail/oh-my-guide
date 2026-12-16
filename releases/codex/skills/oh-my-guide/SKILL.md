@@ -17,6 +17,8 @@ enter the default Guide conversation.
 - Explicit `candidates <choice>` and `surprise <choice>` use the Candidates section of `references/guide.md`.
 - `task <YYYYMMDD-short-slug> [...]` uses `references/task.md` to execute or resume those ready tasks in order; the core
   contract's execution authority says what else is equivalent.
+- Explicit `handoff [task-id]` uses the Session handoff section of `references/guide.md`. It only brings task files
+  current for a fresh session and authorizes no implementation.
 - Diagnosing a bug, build failure, runtime exception, unexpected behavior, or failing check follows the Debugging
   section of `references/task.md` within the current route; a fix still needs that route's authority.
 - Explicit `quick <request>`, `reduce <scope>`, and `ship [message]` use their sections of
