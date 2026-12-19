@@ -5,9 +5,10 @@ description: Guide project thoughts into evolving tasks and execute explicitly a
 
 # oh-my-guide
 
-Do not announce activation. Read `references/core.md`, then select exactly one route and read its reference. Read each
-of these files whole in one unfiltered read, without `head`, `tail`, or `grep`: they are short, and a partial read
-silently drops rules. No command prefix is required to enter the default Guide conversation.
+Do not announce activation. Apply `references/core.md`, then select exactly one route and apply its reference.
+Reuse each complete, unchanged file already in context, including when switching routes. Load any required file
+that is missing, incomplete or changed in one unfiltered read, without `head`, `tail`, or `grep`. A summary after
+compaction cannot replace the file. No command prefix is required to enter the default Guide conversation.
 
 ## Routing
 
@@ -31,6 +32,4 @@ silently drops rules. No command prefix is required to enter the default Guide c
 
 The current request and applicable loaded global/project instructions govern scope and authority. Preserve settled
 decisions across turns. Do not hand work to subagents or create a custom Agent; execution stays in the current Codex
-runtime under its sandbox and approval policy. The one exception is a planned fresh review, which runs `codex review` as
-a separate process (see the Fresh review section of `references/task.md`). A user-selected alternative workflow takes
-precedence for that objective.
+runtime under its sandbox and approval policy. A user-selected alternative workflow takes precedence for that objective.

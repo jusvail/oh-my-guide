@@ -7,6 +7,9 @@ skill without announcing it: it records the objective as a task under `.tasks/`,
 off a ready task. Quick factual lookups (general knowledge, where something lives in the code, task status) get a direct
 answer with no task writes.
 
+For oh-my-guide skills, reuse complete, unchanged instructions while they remain in context. Load a needed skill in
+full when its instructions are missing, incomplete or have changed. A summary after compaction cannot replace them.
+
 Implementation starts when the user runs `/task <id>` or plainly tells you to execute an identified ready task. While a
 task is `active` awaiting the user's review of a round, their reaction carries that same authority into the next round
 when it stays inside the task's goal and needs no new user-owned choice; one that changes the goal or scope returns the
@@ -19,6 +22,10 @@ its code, and your judgment instead of asking.
 
 If the project has `docs/instructions/README.md`, read its index and the topics that govern the paths you are about to
 design or change.
+
+For background from earlier tasks, use Guide's `tasks.py find <text>` to locate relevant passages when needed.
+If you know the section, go straight to `tasks.py show <id> "<section>"`. Read the whole task when excerpts lack
+necessary context or the workflow requires it, including handoff and archive recap.
 
 Project knowledge that should outlive the session, such as a rule, a constraint, or a lesson from a failed approach,
 belongs in those project instructions (`docs/instructions/` when present, else the project's `AGENTS.md` or

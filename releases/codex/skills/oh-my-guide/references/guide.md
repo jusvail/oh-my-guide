@@ -15,9 +15,8 @@ flag any missing evidence, then wait. Leave files and task status untouched and 
 
 - Use the repository named by the user, or the current one when unambiguous.
 - At a new project objective or after context loss, run the task brief first (`python3 scripts/tasks.py brief` from this
-  Skill's directory, in the repository). Then read as the core contract allows: relevant source, related tasks
-  (`tasks.py show <id>`, `tasks.py find <text>` including the archive), and whatever else bears on the design. Keep
-  verified facts, interpretation, and unknowns distinct.
+  Skill's directory, in the repository). Follow the core contract to consult relevant source, earlier tasks and
+  other evidence that bears on the design. Keep verified facts, interpretation, and unknowns distinct.
 
 ## Drive the design
 
@@ -60,9 +59,6 @@ what still prevents execution. Answer side questions along the way. Acknowledgin
   code, and Scope then includes writing the check's run command and what it proves into the project instructions that
   govern the flow (the `docs/instructions/` topic when present, else `AGENTS.md` or `CLAUDE.md`), so later plans cite
   it. A no keeps the manual plan.
-- When the change crosses boundaries, touches persistence or concurrency, or is large, or when the user asks for it,
-  plan a [fresh review](task.md#fresh-review) in Validation: a reviewer that did not write the change reads it against
-  the task and catches what the author's context glosses over. Other tasks plan none and pay nothing for it.
 - When the user judges the result by reacting to it (listening, look, feel), Acceptance names the user's approval.
   Execution then keeps the task `active` awaiting review between rounds instead of archiving it (see
   [Pending evidence](task.md#pending-evidence)), so each reaction becomes a round in this task, not a new task that has

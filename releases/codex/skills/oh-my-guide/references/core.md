@@ -24,6 +24,9 @@ specific than this package default. Guide and execution both rely on this contra
 - Read anything and run read-only commands freely when they bear on the current decision: source, tasks, history,
   tests, runtime output, or external material. Reuse what is already in context and stop once the question is answered.
   Check relevant worktree changes before editing.
+- For background from earlier tasks, locate relevant passages with `tasks.py find <text>` if needed. Go directly to
+  `tasks.py show <id> "<section>"` for a known section. Read the full record if the excerpts lack necessary context
+  or the workflow requires it, including handoff and archive recap.
 - Keep verified facts separate from assumptions and interpretation.
 - Use the cheapest bounded observation or disposable experiment for a solution-changing unknown.
 

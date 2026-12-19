@@ -20,10 +20,8 @@ The Skills define the exact rules; this file is an overview.
   its goal runs the next round at once, and one that changes the goal or scope returns it to design.
 - `task` with several ids runs them in order with the same authority as one: no commit or push. A task that does not
   complete blocks only the listed tasks that depend on it.
-- Guide plans a fresh review for a change that crosses boundaries, touches persistence or concurrency, or is large, and
-  for any task when you ask for one. Before the task completes, a reviewer that did not write the change checks it
-  against the task, and the executor fixes the findings it confirms. Claude Code uses its built-in `code-review` skill;
-  Codex runs `codex review` as a separate process, which in a sandbox needs your approval once to run outside it.
+- Before completing a task, the executor reviews the final diff, fixes regressions and verifies each acceptance
+  condition against the final worktree.
 - When a task's validation would walk a manual flow that earlier tasks already walked by hand, Guide asks whether to
   build a reusable check for it (a state dump, headless scenario, or script). A built check's run command and what it
   proves go into the project instructions governing that flow, and later validation plans run it instead of the walk.

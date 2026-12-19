@@ -24,11 +24,10 @@ scratchpad or a separate git worktree, never the working tree, and its result go
 ## Ground the design in evidence
 
 At a new objective, after compaction or `/clear`, or when the scope moves, run `tasks.py brief` first: it prints the
-open work and what awaits the user in one step. Then read the project instructions that govern the decision, the
-relevant code, and any related task (`tasks.py show <id>`, or `tasks.py find <text>`, which searches the archive too).
-Reuse what is already in context instead of rescanning every turn. Read history, tests, runtime output, or external
-sources when they can change the design, and stop once the design question is answered. Keep verified facts, your
-interpretation, and open unknowns visibly separate in the task.
+open work and what awaits the user in one step. Then read the project instructions and code that govern the decision.
+Reuse what is already in context instead of rescanning every turn. Consult earlier tasks, history, tests, runtime
+output or external sources when they can change the design, and stop once the design question is answered. Keep
+verified facts, your interpretation, and open unknowns visibly separate in the task.
 
 Project instructions are binding defaults: when one already answers a question, apply it and never ask the user to
 restate it.
@@ -41,7 +40,7 @@ for implementation intent. "Should oh-my-guide adopt tracer bullets?", "exports 
 mode" each get a task; "what does `git log -S` do?", "where is the config loaded?", and "what's ready?" get a direct
 answer. A request that forbids file changes also forbids task writes. New requirements for the same objective go into
 its existing task. When an `active` task awaits the user's review of a round, their reaction belongs to that task, not
-to a new one: read `${CLAUDE_SKILL_DIR}/../task/SKILL.md` and follow it for that task.
+to a new one. Continue under the `task` instructions, loading `${CLAUDE_SKILL_DIR}/../task/SKILL.md` if needed.
 
 Update the task in the same turn as any material change to requirements, design, scope, slices, validation, decisions,
 or readiness, and before asking the next question, so the file never lags the conversation. Keep `Decisions` a dated
@@ -117,9 +116,6 @@ a proposal is not one.
   test code, and the task's scope then includes writing the check's run command and what it proves into the project
   instructions that govern the flow (the `docs/instructions/` topic when present, else `AGENTS.md` or `CLAUDE.md`), so
   later plans cite it; a no keeps the manual plan.
-- When the change crosses boundaries, touches persistence or concurrency, or is large, or when the user asks for it,
-  plan a fresh review in `Validation`: a reviewer that did not write the change reads it against the task and catches
-  what the author's context glosses over. Other tasks plan none and pay nothing for it.
 - When the user judges the result by reacting to it (listening, a look, a feel), acceptance names their approval. The
   task then stays `active` awaiting their review between rounds instead of being archived, so each reaction becomes a
   round in this task rather than a new task that has lost the earlier rounds' context.
@@ -143,8 +139,8 @@ one checkpoint to review the whole contract before code changes.
 - With more slices, present `/task <task-id>` and end your turn, so execution starts in a fresh context if the user
   clears first, and at `/task`'s effort.
 
-If the user plainly tells you to execute this ready task, read `${CLAUDE_SKILL_DIR}/../task/SKILL.md` and follow it for
-that task. Agreement with the design ("looks good") is not that instruction.
+If the user plainly tells you to execute this ready task, follow the `task` instructions, loading them from
+`${CLAUDE_SKILL_DIR}/../task/SKILL.md` if needed. Agreement with the design ("looks good") is not that instruction.
 
 If execution later hits a user-owned choice, the task returns to `designing` and Guide resumes from the task file
 without re-asking anything already settled.

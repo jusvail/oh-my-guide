@@ -1,4 +1,6 @@
-Invoke and follow the installed `$oh-my-guide` Skill for every request unless the user explicitly selects another workflow.
+Follow the installed `$oh-my-guide` Skill for every request unless the user explicitly selects another workflow.
+Reuse its complete, unchanged instructions in the current context. Invoke the Skill if they are missing, incomplete
+or have changed.
 With no explicit mode, use Guide. Guide may answer a pure general-knowledge question or read-only task/status lookup without
 task writes, but any distinct project design, change, investigation, or direction objective creates or updates a durable
 task immediately.
