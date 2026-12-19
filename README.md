@@ -56,10 +56,9 @@ nobody edits the index by hand:
 
 ## Claude Code
 
-The release contains ten personal Skills and one marked block in the global `CLAUDE.md`. It adds no Agent, plugin,
-output style, or settings change, and hooks only on request: `--session-brief` adds a SessionStart hook that prints
-`tasks.py brief` on startup, resume, `/clear`, and compaction, and nothing outside a repository with `.tasks/`;
-`--handoff-guard` adds the [handoff guard](#handoff-guard).
+The release contains ten personal Skills and one marked block in the global `CLAUDE.md`. The optional
+`--session-brief` flag adds a SessionStart hook that prints `tasks.py brief` on startup, resume, `/clear`, and
+compaction. It prints nothing outside a repository with `.tasks/`.
 
 - The `CLAUDE.md` block routes project objectives into Guide without a command and carries the engineering preferences.
 - `guide` carries `tasks.py` and the task template, and is the only workflow Skill Claude invokes on its own.
@@ -92,7 +91,14 @@ tells the agent to run the Skill's `scripts/tasks.py brief` first in a repositor
 with the same semantics; `task` with several ids runs them one at a time in the current session, under Codex's sandbox
 and approval policy, and `handoff` runs only when the user asks for it.
 
+The Codex instructions target GPT-5.6 Sol and GPT-6 Astra without selecting a model; Codex uses the user's runtime
+choice. Static package checks and installation checks establish structure and packaging, not model behavior or prompt
+efficacy.
+
 ## Session handoff
+
+Run `/handoff [task-id]` in Claude Code or `$oh-my-guide handoff [task-id]` in Codex when you want to continue in a
+fresh session. Both runtimes keep their normal automatic compaction behavior.
 
 In Claude Code and Codex, handoff updates open tasks under `.tasks/` and records untracked project work or discussion
 there first. Paste a continuation command into a fresh session in the same project. Each open task carries the
@@ -101,25 +107,6 @@ background it needs, even when related work has already finished.
 If the session completed tasks, handoff also gives one read-only Guide command to recall their archived outcomes and
 validation. When all work is complete, this is the command to copy. An explicit task ID limits both steps to that task.
 Commands offered for copying in Markdown replies each have their own code block, including shell commands.
-
-## Handoff guard
-
-`--handoff-guard[=PERCENT]` (default 75) makes `/handoff`, not auto-compaction, the way a long session continues.
-Auto-compaction stays on as the fallback and manual `/compact` keeps working. Both runtimes run `context.py`, shipped
-next to `tasks.py`.
-
-- Claude Code: the status line shows how full the context is and, from PERCENT, recommends `/handoff`. While a
-  `/handoff` turn runs, a PreCompact hook blocks automatic compaction, so the conversation stays whole until the task
-  files are written. The installer refuses to replace a status line you set yourself.
-- Codex: from PERCENT, the next turn carries a one-time warning, shown as a hook message and given to the agent so its
-  reply recommends `$oh-my-guide handoff`. Codex cannot hold off compaction during a handoff (its PreCompact hook can
-  only end the turn), so the early warning is the whole guard there. Codex asks you to trust the new hook once.
-
-An install of that runtime without the flag removes its guard again.
-
-The Codex instructions target GPT-5.6 Sol and GPT-6 Astra without selecting a model; Codex uses the user's runtime
-choice. Static package checks and installation checks establish structure and packaging, not model behavior or prompt
-efficacy.
 
 ## Install
 
@@ -135,18 +122,17 @@ Install the Claude Code release globally:
 bash scripts/install.sh --claude
 ```
 
-Add the opt-in SessionStart hook that prints the task brief, the [handoff guard](#handoff-guard), or both:
+To include the optional SessionStart task brief, install with the following flag.
 
 ```bash
 bash scripts/install.sh --claude --session-brief
-bash scripts/install.sh --claude --handoff-guard=75
 ```
 
 Claude Code installation writes the Skills into `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/`, records them in
 `.oh-my-guide-manifest` there, and places one marked block at the start of `CLAUDE.md` in the same directory. It refuses
 to replace a same-named Skill it does not own, removes Skills it owned that the release no longer ships, and preserves
-other Skills, content outside the block, settings, and plugins. With `--session-brief` or `--handoff-guard` it adds
-those entries to `settings.json` there; an install without the flag removes them again, and no other setting changes.
+other Skills, content outside the block, settings, and plugins. Installing without `--session-brief` removes the
+package's SessionStart hook from `settings.json`.
 
 Cloud sessions (Claude Code on the web, `claude --cloud`, and routines) don't read your local `~/.claude`. Give them the
 same install through the cloud environment's **Setup script**, in the environment settings at claude.ai/code:
@@ -171,9 +157,11 @@ bash scripts/install.sh --codex
 ```
 
 Codex installation updates only `$HOME/.agents/skills/oh-my-guide`, its manifest, and one marked block at the start of
-the active global `${CODEX_HOME:-$HOME/.codex}/AGENTS.override.md` or `AGENTS.md`. With `--handoff-guard[=PERCENT]` it
-also adds the guard's hook to `hooks.json` there, and an install without the flag removes it. It preserves content
-outside that block, other hooks, Codex configuration, plugins, and project instructions.
+the active global `${CODEX_HOME:-$HOME/.codex}/AGENTS.override.md` or `AGENTS.md`. It preserves
+content outside that block, Codex configuration, hooks, plugins, and project instructions.
+
+When upgrading from a release that installed context warnings, the installer removes that runtime's obsolete helper
+and its commands. User-defined hooks and status lines stay in place.
 
 Editing this source repository does not update active installs; rerun the target after changes. Use project-local
 destinations for isolated installation checks:

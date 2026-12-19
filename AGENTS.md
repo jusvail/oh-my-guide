@@ -6,34 +6,28 @@ Keep this package project-independent and make only the requested bounded change
 
 - `releases/claude/skills/` owns exactly the Guide, Redesign, Candidates, Task, Handoff, Quick, Reduce, Ship,
   Debugging, and AST-Grep Skills; `releases/claude/default-guide.md` owns the marked default-Guide block for the global
-  `CLAUDE.md`. Do not add a Claude Code Agent, plugin, hook, output style, or settings change unless the user requests
-  it; the requested ones are the opt-in SessionStart hook that prints `tasks.py brief` and the opt-in handoff guard
-  (a status line and a PreCompact hook).
+  `CLAUDE.md`. The only optional hook is SessionStart for `tasks.py brief`. Do not add a Claude Code Agent, plugin,
+  hook, output style, or settings change unless the user requests it.
 - `releases/codex/skills/oh-my-guide/` owns exactly one Codex Skill; `releases/codex/default-guide.md` owns its silent
   default-Guide bootstrap. Do not add a Codex Agent, plugin, custom slash command, or second Codex Skill.
-- `templates/task.md` is the task template, `scripts/tasks.py` (stdlib Python 3) the task bookkeeping tool, and
-  `scripts/context.py` (stdlib Python 3) the handoff guard's commands; both releases carry byte-identical copies of
-  each, Claude Code's inside the Guide Skill. `templates/instructions/` and the
-  Codex Ship helper retain their current ownership.
+- `templates/task.md` is the task template and `scripts/tasks.py` (stdlib Python 3) is the task bookkeeping tool.
+  Both releases carry byte-identical copies of each, Claude Code's inside the Guide Skill. `templates/instructions/`
+  and the Codex Ship helper retain their current ownership.
 - `scripts/install.sh` is the only installation entry point. `--claude` targets only Claude Code (`--session-brief` adds
-  the brief hook), `--codex` targets only Codex, `--handoff-guard[=PERCENT]` on either adds that runtime's guard, and
-  `--check` validates both.
+  the brief hook), `--codex` targets only Codex, and `--check` validates both.
 
-Keep the two releases behaviorally equivalent while each follows its runtime's idiom: Claude text states rules once with
-their reasons and relies on Claude Code's built-in behavior; Codex text targets GPT models. Changing one release must
-not change the other's installed effects. Two differences are deliberate. Claude Code `/task` runs at high effort, and
-with several ids runs each in a fresh foreground subagent at high effort, while Codex keeps the session's effort and
-runs them one at a time in the current session, because its Skill hands no work to subagents. The handoff guard blocks
-auto-compaction during a handoff only in Claude Code, because Codex's PreCompact hook cannot skip a compaction without
-ending the turn. In Codex the early warning is the whole guard.
+Keep the two releases behaviorally equivalent while each follows its runtime's idiom. Claude text states rules once
+with their reasons and relies on Claude Code's built-in behavior. Codex text targets GPT models. Changing one release
+must not change the other's installed effects. Claude Code `/task` runs at high effort. With several IDs it runs each
+in a fresh foreground subagent at high effort. Codex keeps the session's effort and runs them one at a time in the
+current session because its Skill hands no work to subagents. Handoff requires an explicit user request. Leave each
+runtime's automatic compaction behavior unchanged.
 
-Claude Code installation may own only its listed Skills, its manifest, the marked block in the global `CLAUDE.md`, and,
-in its `settings.json`, the SessionStart hook with `--session-brief` and the status line and PreCompact hook with
-`--handoff-guard`; an install without a flag removes what that flag added, and a status line the user set is never
-replaced. Codex installation may own only its `oh-my-guide` Skill, manifest, marked global instruction block, and, with
-`--handoff-guard`, one UserPromptSubmit hook in its `hooks.json`, which an install without the flag removes. Preserve
-unrelated Skills, all user instruction content outside the marked blocks, configuration, settings, plugins, and project
-instructions.
+Claude Code installation may own only its listed Skills, manifest, marked global `CLAUDE.md` block, and the optional
+SessionStart hook in `settings.json`. Installing without `--session-brief` removes that hook. Codex installation may
+own only its `oh-my-guide` Skill, manifest and marked global instruction block. On upgrade, remove only obsolete
+commands installed by this package for the target runtime's previously owned helper. Preserve unrelated Skills,
+instructions outside the marked blocks, configuration, settings, hooks, plugins and project instructions.
 
 Do not add a reasoning-phase command, framework profile, project path, compatibility alias, execution lock, checkpoint,
 runtime owner, or routine acceptance gate. `.tasks/` remains the only durable coordination contract: the task files are

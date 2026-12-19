@@ -4,17 +4,15 @@ set -euo pipefail
 shopt -s nullglob
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
-usage="Usage: install.sh --claude [--session-brief] [--handoff-guard[=PERCENT]] | --codex [--handoff-guard[=PERCENT]] | --check"
+usage="Usage: install.sh --claude [--session-brief] | --codex | --check"
 task_template="${root}/templates/task.md"
 task_tool="${root}/scripts/tasks.py"
-context_tool="${root}/scripts/context.py"
 
 claude_release="${root}/releases/claude"
 claude_skills=(guide redesign candidates task handoff quick reduce ship debugging ast-grep)
 claude_user_only=(redesign task handoff quick reduce ship)
-claude_assets=("skills/guide/assets/task.md" "skills/guide/scripts/tasks.py" "skills/guide/scripts/context.py")
+claude_assets=("skills/guide/assets/task.md" "skills/guide/scripts/tasks.py")
 claude_task_tool="skills/guide/scripts/tasks.py"
-claude_context_tool="skills/guide/scripts/context.py"
 claude_block_start='<!-- oh-my-guide:claude-default:start -->'
 claude_block_end='<!-- oh-my-guide:claude-default:end -->'
 
@@ -27,7 +25,6 @@ codex_owned=(
     "assets/task.md"
     "scripts/ship-project.sh"
     "scripts/tasks.py"
-    "scripts/context.py"
 )
 codex_block_start='<!-- oh-my-guide:codex-default:start -->'
 codex_block_end='<!-- oh-my-guide:codex-default:end -->'
@@ -82,8 +79,6 @@ check_claude_sources()
         fail "Claude Code task template differs from templates/task.md."
     cmp -s -- "${task_tool}" "${claude_release}/${claude_task_tool}" || \
         fail "Claude Code task tool (also the session-brief hook's command) differs from scripts/tasks.py."
-    cmp -s -- "${context_tool}" "${claude_release}/${claude_context_tool}" || \
-        fail "Claude Code context tool differs from scripts/context.py."
     check_bootstrap "${claude_release}/default-guide.md" "${claude_block_start}" "${claude_block_end}"
 }
 
@@ -105,7 +100,6 @@ check_codex_sources()
     [[ -x "${skill_root}/scripts/ship-project.sh" ]] || fail "Codex Ship helper must be executable."
     cmp -s -- "${task_template}" "${skill_root}/assets/task.md" || fail "Codex task template differs from templates/task.md."
     cmp -s -- "${task_tool}" "${skill_root}/scripts/tasks.py" || fail "Codex task tool differs from scripts/tasks.py."
-    cmp -s -- "${context_tool}" "${skill_root}/scripts/context.py" || fail "Codex context tool differs from scripts/context.py."
     grep -Fq -- 'tasks.py brief' "${root}/releases/codex/default-guide.md" || \
         fail "Codex default Guide bootstrap must run the task brief."
     check_bootstrap "${root}/releases/codex/default-guide.md" "${codex_block_start}" "${codex_block_end}"
@@ -117,7 +111,7 @@ check_codex_sources()
 
 check_sources()
 {
-    local term match file
+    local term match
     local scanned=("${root}/releases" "${root}/scripts" "${root}/templates" "${root}/README.md" "${root}/AGENTS.md")
 
     check_claude_sources
@@ -125,10 +119,8 @@ check_sources()
 
     [[ -f "${task_template}" ]] || fail "Missing task template."
     command -v python3 > /dev/null || fail "The task tool needs python3."
-    for file in "${task_tool}" "${context_tool}"; do
-        python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1])' "${file}" || \
-            fail "Does not parse: ${file}"
-    done
+    python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1])' "${task_tool}" || \
+        fail "The task tool does not parse: ${task_tool}"
     [[ -f "${root}/templates/instructions/README.md" ]] || fail "Missing instruction template."
     grep -Fqx -- '.tmp/' "${root}/.gitignore" || fail "Project scratch directory must be ignored."
 
@@ -258,60 +250,64 @@ write_manifest()
     mv -- "${tmp}" "${manifest}"
 }
 
-# Bring the hooks and status line oh-my-guide owns in a Claude Code settings.json or a Codex hooks.json to the wanted
-# set and leave everything else as it is. Owned entries are recognized by their command, which runs an installed
-# oh-my-guide tool; each wanted entry is "Event|matcher|command" (an empty matcher matches every trigger). A status line
-# the user set is never replaced.
-set_owned_hooks()
+# Sync the optional Claude brief. On upgrade, remove only commands for the retired
+# helper listed in this runtime's old manifest, before deleting the helper.
+update_hooks()
 {
     local file="$1"
-    local status_command="$2"
-    shift 2
-
     [[ ! -L "${file}" ]] || fail "Refusing to replace a settings symlink: ${file}"
-    python3 - "${file}" "${status_command}" "$@" <<'PY' || fail "Cannot update the oh-my-guide hooks in ${file}"
-import json, os, sys, tempfile
+    python3 - "$@" <<'PY' || fail "Cannot update the oh-my-guide hooks in ${file}"
+import json, os, re, sys, tempfile
 
-path, status_command, wanted = sys.argv[1], sys.argv[2], [entry.split("|", 2) for entry in sys.argv[3:]]
-TOOLS = ('/skills/guide/scripts/tasks.py" brief', '/skills/guide/scripts/context.py"', '/oh-my-guide/scripts/context.py"')
-ours = lambda command: any(tool in command for tool in TOOLS)
-if not os.path.exists(path):
-    if not wanted and not status_command:
-        sys.exit(0)
-    settings = {}
-else:
+path, retired, brief, enabled = sys.argv[1:]
+if os.path.exists(path):
     with open(path, encoding="utf-8") as file:
         settings = json.load(file)
     if not isinstance(settings, dict):
         sys.exit(f"{path} is not a JSON object")
+elif enabled == "true":
+    settings = {}
+else:
+    sys.exit(0)
+
 before = json.dumps(settings)
+hooks = settings.get("hooks", {})
 
-line = settings.get("statusLine")
-if isinstance(line, dict) and ours(line.get("command", "")):
-    settings.pop("statusLine")
-elif line is not None and status_command:
-    sys.exit(f"{path} already has a status line that oh-my-guide does not own; remove it or install without "
-             "--handoff-guard")
-if status_command:
-    settings["statusLine"] = {"type": "command", "command": status_command}
 
-hooks = settings.setdefault("hooks", {})
-for event in list(hooks):
+def remove(event, pattern):
     groups = []
-    for group in hooks[event]:
-        kept = [hook for hook in group.get("hooks", []) if not ours(hook.get("command", ""))]
-        if kept or not group.get("hooks"):
-            groups.append(dict(group, hooks=kept) if "hooks" in group else group)
+    for group in hooks.get(event, []):
+        entries = group.get("hooks", [])
+        kept = [item for item in entries
+                if item.get("type") != "command" or not re.fullmatch(pattern, item.get("command", ""))]
+        if len(kept) == len(entries):
+            groups.append(group)
+        elif kept:
+            groups.append(dict(group, hooks=kept))
     if groups:
         hooks[event] = groups
+    elif hooks.get(event):
+        del hooks[event]
+        if not hooks:
+            del settings["hooks"]
+
+
+if retired:
+    command = re.escape(f'python3 "{retired}"')
+    if brief:
+        line = settings.get("statusLine")
+        if (isinstance(line, dict) and line.get("type") == "command"
+                and re.fullmatch(command + r" statusline --warn [0-9]+", line.get("command", ""))):
+            del settings["statusLine"]
+        remove("PreCompact", command + " precompact")
     else:
-        hooks.pop(event)
-for event, matcher, command in wanted:
-    group = {"matcher": matcher} if matcher else {}
-    group["hooks"] = [{"type": "command", "command": command}]
-    hooks.setdefault(event, []).append(group)
-if not hooks:
-    settings.pop("hooks")
+        remove("UserPromptSubmit", command + r" prompt --warn [0-9]+")
+
+if brief:
+    remove("SessionStart", re.escape(brief))
+    if enabled == "true":
+        hooks.setdefault("SessionStart", []).append({"hooks": [{"type": "command", "command": brief}]})
+        settings["hooks"] = hooks
 
 if json.dumps(settings) != before or not os.path.exists(path):
     handle, temporary = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".settings.")
@@ -327,9 +323,7 @@ PY
 install_claude()
 {
     local session_brief="$1"
-    local guard="$2"
-    local context status_command=""
-    local wanted=()
+    local retired=""
     local claude_dir manifest instructions relative owned_path name dir destination
     local owned=() previous=()
 
@@ -345,6 +339,9 @@ install_claude()
             [[ -n "${owned_path}" ]] || continue
             safe_claude_owned_path "${owned_path}" || fail "Unsafe path in existing Claude Code manifest: ${owned_path}"
             previous+=("${owned_path}")
+            if [[ "${owned_path}" == "skills/guide/scripts/context.py" ]]; then
+                retired="${claude_dir}/${owned_path}"
+            fi
         done < "${manifest}"
     fi
 
@@ -355,16 +352,9 @@ install_claude()
             fail "Refusing to replace a Claude Code Skill that oh-my-guide does not own: ${dir}"
     done
 
-    # Settings first: a status line the user owns stops the install before anything is copied.
-    context="python3 \"${claude_dir}/${claude_context_tool}\""
-    [[ "${session_brief}" == "false" ]] || wanted+=("SessionStart||python3 \"${claude_dir}/${claude_task_tool}\" brief")
-    if [[ -n "${guard}" ]]; then
-        status_command="${context} statusline --warn ${guard}"
-        wanted+=("PreCompact|auto|${context} precompact")
-    fi
-    mkdir -p -- "${claude_dir}"
-    set_owned_hooks "${claude_dir}/settings.json" "${status_command}" "${wanted[@]}"
     mkdir -p -- "${claude_dir}/skills"
+    update_hooks "${claude_dir}/settings.json" "${retired}" \
+        "python3 \"${claude_dir}/${claude_task_tool}\" brief" "${session_brief}"
     for owned_path in "${previous[@]}"; do
         rm -f -- "${claude_dir}/${owned_path}"
         dir="$(dirname -- "${owned_path}")"
@@ -387,22 +377,17 @@ install_claude()
     prepend_instruction_block "${instructions}" "${claude_block_start}" "${claude_block_end}" \
         "${claude_release}/default-guide.md"
 
-
     printf 'Installed %s Claude Code Skills into %s and activated default Guide in %s.\n' \
         "${#claude_skills[@]}" "${claude_dir}/skills" "${instructions}"
     if [[ "${session_brief}" == "true" ]]; then
         printf 'Added the SessionStart hook that prints the task brief to %s.\n' "${claude_dir}/settings.json"
     fi
-    if [[ -n "${guard}" ]]; then
-        printf 'Added the handoff guard (status line warning from %s%%, no auto-compaction during /handoff) to %s.\n' \
-            "${guard}" "${claude_dir}/settings.json"
-    fi
 }
 
 install_codex()
 {
-    local guard="$1"
-    local wanted=()
+    local previous=()
+    local retired=""
     local skills_root codex_dir skill_target manifest relative owned_path destination
     local agents_file override_file active_file
 
@@ -429,9 +414,18 @@ install_codex()
         while IFS= read -r owned_path; do
             [[ -n "${owned_path}" ]] || continue
             safe_codex_owned_path "${owned_path}" || fail "Unsafe path in existing Codex manifest: ${owned_path}"
-            rm -f -- "${skill_target}/${owned_path}"
+            previous+=("${owned_path}")
+            if [[ "${owned_path}" == "scripts/context.py" ]]; then
+                retired="${skill_target}/${owned_path}"
+            fi
         done < "${manifest}"
     fi
+    if [[ -n "${retired}" ]]; then
+        update_hooks "${codex_dir}/hooks.json" "${retired}" "" false
+    fi
+    for owned_path in "${previous[@]}"; do
+        rm -f -- "${skill_target}/${owned_path}"
+    done
 
     for relative in "${codex_owned[@]}"; do
         destination="${skill_target}/${relative}"
@@ -452,43 +446,29 @@ install_codex()
     prepend_instruction_block "${active_file}" "${codex_block_start}" "${codex_block_end}" \
         "${root}/releases/codex/default-guide.md"
 
-    [[ -z "${guard}" ]] || \
-        wanted+=("UserPromptSubmit||python3 \"${skill_target}/scripts/context.py\" prompt --warn ${guard}")
-    set_owned_hooks "${codex_dir}/hooks.json" "" "${wanted[@]}"
-
     printf 'Installed Codex Skill %s into %s and activated default Guide in %s.\n' \
         "${codex_skill_name}" "${skill_target}" "${active_file}"
-    if [[ -n "${guard}" ]]; then
-        printf 'Added the handoff guard hook (warning from %s%%) to %s; trust it in Codex when it asks.\n' \
-            "${guard}" "${codex_dir}/hooks.json"
-    fi
 }
 
 check_sources
 
-target="${1:-}"
-[[ $# -gt 0 ]] && shift
-session_brief="false"
-guard=""
-for option in "$@"; do
-    case "${option}" in
-        --session-brief) [[ "${target}" == "--claude" ]] || fail "${usage}"; session_brief="true" ;;
-        --handoff-guard) guard="75" ;;
-        --handoff-guard=*)
-            guard="${option#--handoff-guard=}"
-            [[ "${guard}" =~ ^[0-9]+$ && "${guard}" -ge 1 && "${guard}" -le 99 ]] || \
-                fail "--handoff-guard takes a percentage from 1 to 99."
-            ;;
-        *) fail "${usage}" ;;
-    esac
-done
-
-case "${target}" in
+case "${1:-}" in
     --check)
-        [[ $# -eq 0 ]] || fail "${usage}"
+        [[ $# -eq 1 ]] || fail "${usage}"
         printf 'Package is valid: %s Claude Code Skills and one Codex Skill.\n' "${#claude_skills[@]}"
         ;;
-    --claude) install_claude "${session_brief}" "${guard}" ;;
-    --codex) install_codex "${guard}" ;;
+    --claude)
+        if [[ $# -eq 1 ]]; then
+            install_claude false
+        elif [[ $# -eq 2 && "$2" == "--session-brief" ]]; then
+            install_claude true
+        else
+            fail "${usage}"
+        fi
+        ;;
+    --codex)
+        [[ $# -eq 1 ]] || fail "${usage}"
+        install_codex
+        ;;
     *) fail "${usage}" ;;
 esac
