@@ -8,12 +8,30 @@ The Skills define the exact rules; this file is an overview.
 
 - General-knowledge questions and read-only lookups get direct answers without task writes.
 - Any distinct project design, change, investigation, or direction objective enters Guide, which creates or updates a
-  task, settles the user-owned choices (product behavior, architecture, scope, compatibility, user-visible tradeoffs)
-  one question at a time, and leaves ordinary coding decisions to the agent.
+  task, settles the user-owned choices (product behavior, architecture, scope, compatibility, user-visible tradeoffs),
+  and leaves ordinary coding decisions to the agent. It asks first the question whose answer changes the most, and
+  asks questions that depend neither on it nor on each other in the same round.
 - A ready task runs only after its task command or a clear instruction to execute it; agreement such as "looks good" is
-  not one. Telling Guide to decide a task's remaining choices delegates just that task.
+  not one. A ready task with a single execution slice is handed off with a Run now / Not yet choice: Run now executes
+  it in the current session, Not yet prints the task command, which larger tasks always get. Telling Guide to decide a
+  task's remaining choices delegates just that task.
+- An objective the user judges by reacting to results (listening, a look, a feel) stays one task across rounds: its
+  acceptance names the user's approval, so between rounds it waits `active` for the user's review, a reaction inside
+  its goal runs the next round at once, and one that changes the goal or scope returns it to design.
 - `task` with several ids runs them in order with the same authority as one: no commit or push. A task that does not
   complete blocks only the listed tasks that depend on it.
+- Guide plans a fresh review for a change that crosses boundaries, touches persistence or concurrency, or is large, and
+  for any task when you ask for one. Before the task completes, a reviewer that did not write the change checks it
+  against the task, and the executor fixes the findings it confirms. Claude Code uses its built-in `code-review` skill;
+  Codex runs `codex review` as a separate process, which in a sandbox needs your approval once to run outside it.
+- When a task's validation would walk a manual flow that earlier tasks already walked by hand, Guide asks whether to
+  build a reusable check for it (a state dump, headless scenario, or script). A built check's run command and what it
+  proves go into the project instructions governing that flow, and later validation plans run it instead of the walk.
+- Project knowledge that should outlive a session has one home, the project instructions (`docs/instructions/` when
+  present, else `AGENTS.md` or `CLAUDE.md`), which both runtimes read; Claude Code's auto memory keeps your personal
+  preferences. When you corrected a task's work or an approach failed for a reason likely to recur, the task's finish
+  proposes one instruction line (the rule and its reason) and writes it only if you agree. Claude Code's `task` with
+  several ids collects the subagents' proposals and asks once at the end.
 - `quick`, `reduce`, and `ship` are direct routes around Guide with their own stated authority. Commit, push, publish,
   and global install each need an explicit request.
 
@@ -56,8 +74,9 @@ Commands:
 
 - `/guide <thought>`, `/redesign <objective>` — design only, maintaining the task.
 - `/candidates [choice]`, `/candidates surprise [choice]` — show candidates to pick from, or pick and go on.
-- `/task <task-id> [task-id ...]` — execute or resume ready tasks; several run in order, each in a fresh subagent. A
-  task file is the whole contract, so `/clear` followed by `/task <task-id>` executes it in a fresh context.
+- `/task <task-id> [task-id ...]` — execute or resume ready tasks at high effort, whatever the session's level, which
+  returns on the next turn; several run in order, each in a fresh subagent. A task file is the whole contract, so
+  `/clear` followed by `/task <task-id>` executes it in a fresh context.
 - `/handoff [task-id]` — bring every open task this session worked on current, so a fresh session continues from the
   task files alone; work or discussion without a task gets one first. It writes only under `.tasks/` and prints the
   commands for the fresh session.

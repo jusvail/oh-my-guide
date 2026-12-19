@@ -31,4 +31,6 @@ silently drops rules. No command prefix is required to enter the default Guide c
 
 The current request and applicable loaded global/project instructions govern scope and authority. Preserve settled
 decisions across turns. Do not hand work to subagents or create a custom Agent; execution stays in the current Codex
-runtime under its sandbox and approval policy. A user-selected alternative workflow takes precedence for that objective.
+runtime under its sandbox and approval policy. The one exception is a planned fresh review, which runs `codex review` as
+a separate process (see the Fresh review section of `references/task.md`). A user-selected alternative workflow takes
+precedence for that objective.

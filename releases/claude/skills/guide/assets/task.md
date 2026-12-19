@@ -34,7 +34,7 @@ updated: YYYY-MM-DD
 
 ## Validation
 
-<!-- Plan per acceptance condition: the cheapest evidence that would catch its regression. Reuse constraints, baseline
-failures, and unverified conditions. -->
+<!-- Plan per acceptance condition: the cheapest evidence that would catch its regression, naming the command to run
+where one exists. Reuse constraints, baseline failures, and unverified conditions. -->
 
 ## Decisions

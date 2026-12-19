@@ -356,8 +356,6 @@ def command_new(arguments):
         text = re.sub(r"(# Goal\n)\n?", lambda match: match.group(1) + "\n" + " ".join(arguments[1:]) + "\n\n", text, count=1)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     replace(path, text)
-    if not os.path.exists(os.path.join(tasks, "context.md")):
-        replace(os.path.join(tasks, "context.md"), "# Context\n")
     write_index(tasks)
     print(os.path.relpath(path))
 

@@ -21,10 +21,13 @@ Keep this package project-independent and make only the requested bounded change
 
 Keep the two releases behaviorally equivalent while each follows its runtime's idiom: Claude text states rules once with
 their reasons and relies on Claude Code's built-in behavior; Codex text targets GPT models. Changing one release must
-not change the other's installed effects. Two differences are deliberate. Claude Code `/task` with several ids runs each
-in a fresh foreground subagent at high effort, while Codex runs them one at a time in the current session, because its
-Skill hands no work to subagents. The handoff guard blocks auto-compaction during a handoff only in Claude Code, because
-Codex's PreCompact hook cannot skip a compaction without ending the turn; there the early warning is the whole guard.
+not change the other's installed effects. Three differences are deliberate. Claude Code `/task` runs at high effort, and
+with several ids runs each in a fresh foreground subagent at high effort, while Codex keeps the session's effort and
+runs them one at a time in the current session, because its Skill hands no work to subagents. A planned fresh review
+uses each runtime's built-in reviewer: Claude Code's `code-review` skill, which forks its own context, and in Codex a
+separate `codex review` process, the one exception to that rule, which a sandbox lets run only once the user approves
+it. The handoff guard blocks auto-compaction during a handoff only in Claude Code, because Codex's PreCompact hook
+cannot skip a compaction without ending the turn; there the early warning is the whole guard.
 
 Claude Code installation may own only its listed Skills, its manifest, the marked block in the global `CLAUDE.md`, and,
 in its `settings.json`, the SessionStart hook with `--session-brief` and the status line and PreCompact hook with

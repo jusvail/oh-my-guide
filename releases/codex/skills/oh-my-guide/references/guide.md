@@ -5,8 +5,8 @@ general-knowledge question or read-only task/status lookup may be answered direc
 state. Any distinct project design, change, investigation, or direction objective enters Guide, including advice that
 may become project work. Explicit guide/redesign requests remain design-only.
 
-During design, edit only durable task state and explicitly requested long-term context or instructions; do not edit
-product source, tests, ordinary product documentation, the Git index, or history.
+During design, edit only durable task state and explicitly requested project instructions; do not edit product source,
+tests, ordinary product documentation, the Git index, or history.
 
 ## Read evidence
 
@@ -28,8 +28,8 @@ After every design input, including a dialog reply, correction, or added require
 what still prevents execution. Answer side questions along the way. Acknowledging an edit is only a progress update.
 
 - If a material choice remains, ask it now using the [core question rules](core.md#resolve-decisions-within-authority).
-  Keep a still-relevant unanswered dialog open through a clarification or new requirement. Apply the answer to the
-  task before asking the next question, and repeat without waiting for a prompt to continue.
+  Keep a still-relevant unanswered dialog open through a clarification or new requirement. Apply the answers to the
+  task before the next question call, and repeat without waiting for a prompt to continue.
 - When the choices are settled, finish the remaining design work and hand off immediately, even if no question was
   needed. Do not wait for the user to ask whether the task is ready.
 
@@ -50,6 +50,20 @@ what still prevents execution. Answer side questions along the way. Acknowledgin
 - Write Validation as a per-condition evidence plan chosen under the core contract's evidence rule. Acceptance states
   results and does not enumerate the variant combinations to exercise, because execution checks whatever acceptance
   lists.
+- Before planning a manual flow, look for it in the project instructions and earlier tasks (`tasks.py find`). When the
+  instructions record a check for it, the plan names that check's command. When earlier tasks walked the flow by hand,
+  ask with the question tool whether this task should also build a reusable check (a state dump, headless scenario, or
+  script), because every repeated manual walk costs its full time again. A yes is the explicit request for that test
+  code, and Scope then includes writing the check's run command and what it proves into the project instructions that
+  govern the flow (the `docs/instructions/` topic when present, else `AGENTS.md` or `CLAUDE.md`), so later plans cite
+  it. A no keeps the manual plan.
+- When the change crosses boundaries, touches persistence or concurrency, or is large, or when the user asks for it,
+  plan a [fresh review](task.md#fresh-review) in Validation: a reviewer that did not write the change reads it against
+  the task and catches what the author's context glosses over. Other tasks plan none and pay nothing for it.
+- When the user judges the result by reacting to it (listening, look, feel), Acceptance names the user's approval.
+  Execution then keeps the task `active` awaiting review between rounds instead of archiving it (see
+  [Pending evidence](task.md#pending-evidence)), so each reaction becomes a round in this task, not a new task that has
+  lost the earlier rounds' context.
 - `redesign` derives replacement structure from accepted behavior and integrations. Split only independently executable
   objectives. Apply new requirements to the current objective instead of creating duplicate tasks.
 
@@ -83,8 +97,8 @@ all bookkeeping so concurrent sessions stay consistent. Make every state change 
 `.tasks/index.md`, which it regenerates atomically from the open tasks. Do not create another ledger or coordination
 mechanism.
 
-- `tasks.py new <slug> "<goal>"`: creates `open/YYYYMMDD-<slug>.md` from `assets/task.md`, dated today; the first also
-  creates `context.md` (long-term context only when the user explicitly asks to save it) and the index.
+- `tasks.py new <slug> "<goal>"`: creates `open/YYYYMMDD-<slug>.md` from `assets/task.md`, dated today, and refreshes
+  the index.
 - `tasks.py set <id> <status> [--awaiting user|<task-id> "<note>"]` updates the status and date. A terminal status
   archives under `archive/YYYY-MM/`. Use `--awaiting user` only for a question or review request actually presented
   to the user. The note records the wait and cannot send a question. Clear or replace it as soon as it is resolved
@@ -97,16 +111,16 @@ Edit other frontmatter directly: `goal:` (index line under ~100 characters when 
 and `verified:` (date outside facts were last checked).
 
 Records rules, because every resumed session rereads them without knowing which text is stale: one home per fact (a task
-section, or `context.md` for facts outliving tasks; refer elsewhere); rewrite superseded text instead of appending a
-transcript; Current state at most about ten lines (done, open, next action); date facts from outside the repository and
-set `verified:`; correct an outdated record where it lives.
+section, or the project instructions, with the user's approval, for facts outliving tasks; refer elsewhere); rewrite
+superseded text instead of appending a transcript; Current state at most about ten lines (done, open, next action); date
+facts from outside the repository and set `verified:`; correct an outdated record where it lives.
 
 On every material discussion change, update the affected task's Acceptance, Design, Scope, Execution slices, Current
 state, Validation, and Decisions as applicable in the same turn, before asking the next question. Keep the task concise.
 Separate accepted decisions, proposals, assumptions, and unknowns; Decisions holds material decisions or reversals.
 The core contract says what settles a material choice; an explicit delegation also settles the task's open choices:
 record it and decide as the core contract describes, then continue to the ready handoff. Preserve unrelated tasks.
-Long-term context and instruction files still change only when explicitly requested.
+Project instructions still change only on the user's explicit request or approval.
 
 Statuses are `designing`, `ready`, `active`, and `blocked`; terminal tasks are `completed`, `cancelled`, or
 `superseded`. Queue is independently `current` or `deferred`. Interrupted execution remains active. Reopen a ready task
@@ -150,8 +164,15 @@ A task is ready when observable acceptance, material design, scope, execution sl
 implementation without guessing a consequential user choice. Ordinary local details and non-blocking assumptions do not
 require another discussion. While any material choice remains, keep the task `designing` and continue Guide.
 
-Once ready, run `tasks.py set <id> ready`, briefly summarize what execution will do, present the copyable command
-`$oh-my-guide task <task-id>` with the actual id, and end the design turn. Keep the design choice and permission to
-execute separate. When execution is already authorized under the core contract, follow [execution guidance](task.md)
-without another approval. If execution finds a material blocker, update the same task, return to Guide for the
-missing choice, and resume once executable again.
+Once ready, run `tasks.py set <id> ready` and briefly summarize what execution will do. Keep the design choice and
+permission to execute separate.
+
+- With a single execution slice, ask with the question tool whether to run it now, offering `Run now (Recommended)` and
+  `Not yet`. Run now is an unambiguous instruction to execute this identified ready task, so follow
+  [execution guidance](task.md) in this session. Not yet presents the copyable command `$oh-my-guide task <task-id>`
+  with the actual id and ends the design turn.
+- With more slices, present that command and end the design turn.
+
+When execution is already authorized under the core contract, follow [execution guidance](task.md) without another
+approval. If execution finds a material blocker, update the same task, return to Guide for the missing choice, and
+resume once executable again.

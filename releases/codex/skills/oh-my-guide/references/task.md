@@ -9,12 +9,12 @@ execution authority; read it if it is not already in context. Task, quick, reduc
 - Implement the accepted result. Ordinary local choices are yours; preserve material product decisions and mandated
   components. When the user must decide, follow the core contract: decide under a recorded delegation, otherwise ask
   and continue independent work.
-- Review your changes for scope, unnecessary structure, and duplicate state. Inspect the final diff and verify
-  acceptance by executing the task's validation plan with final-worktree evidence; choose evidence for an unplanned
-  condition under the core contract's evidence rule. Add or repeat checks only for inconclusive or failed planned
-  checks, code changed after a check ran, or unresolved concerns, and record additions in Validation. Fix regressions
-  introduced by this work and finish all authorized acceptance work; do not stop at the first implementation or expand
-  into unrelated cleanup.
+- Review your changes for scope, unnecessary structure, and duplicate state. Inspect the final diff, run a planned
+  [fresh review](#fresh-review), and verify acceptance by executing the task's validation plan with final-worktree
+  evidence; choose evidence for an unplanned condition under the core contract's evidence rule. Add or repeat checks
+  only for inconclusive or failed planned checks, code changed after a check ran, or unresolved concerns, and record
+  additions in Validation. Fix regressions introduced by this work and finish all authorized acceptance work; do not
+  stop at the first implementation or expand into unrelated cleanup.
 - When the accepted task records a tracer slice, implement its narrow real-input-to-observable-output path through
   actual owners before broadening the feature. Validate the boundary the slice is meant to prove; do not mock it away or
   build a disposable parallel path. Keep the slice in the final implementation, then add the deferred breadth.
@@ -41,11 +41,36 @@ brief` and reread the task before continuing.
 5. Merge progress into one update per turn or execution batch, changing only affected sections. A return to Guide is
    `tasks.py set <task-id> designing` (or `blocked`, with `--awaiting user "<question>"` when only the user unblocks
    it).
-6. After acceptance is implemented and verified, run `tasks.py archive <task-id>` (completed, moved to
+6. If the user corrected the work during this task, or an approach failed for a reason likely to recur, propose at most
+   one instruction line, the rule and its reason, for the project instructions that govern it (the `docs/instructions/`
+   topic when present, else `AGENTS.md` or `CLAUDE.md`). Ask with the question tool and write it only on a yes: a
+   lesson left in the conversation is repeated by the next session, and a rule the user did not approve would bind
+   every later one. Archive after the answer, so `tasks.py commit` stages the line with this task.
+7. After acceptance is implemented and verified, run `tasks.py archive <task-id>` (completed, moved to
    `.tasks/archive/YYYY-MM/`, index refreshed). Keep only explicitly required user review or unavailable required
    evidence pending, as described below.
-7. When the user authorizes a commit of this task, `tasks.py commit <task-id>` stages exactly the paths dirtied since it
+8. When the user authorizes a commit of this task, `tasks.py commit <task-id>` stages exactly the paths dirtied since it
    went active, its task file, and the index; inspect the printed list, then commit.
+
+## Fresh review
+
+When the task's Validation plans a fresh review, run it after your own review of the complete change and before
+verifying acceptance. Run one shell command from the repository root:
+
+`codex review "<prompt>"`
+
+The prompt names the paths this task changed and asks for a review of their uncommitted diff, points to
+`.tasks/open/<task-id>.md` as the Goal and Acceptance to check the change against, and states that the review is
+read-only and must not edit files or task state. Do not add `--uncommitted`, which Codex refuses together with a prompt.
+The command starts a separate Codex process with a fresh context that did not write the change; it is the only work
+this Skill hands outside the current session. Its standard output is the final review.
+
+In a sandbox the command fails at once with `Read-only file system`, because it must write Codex's home directory;
+rerun it with an escalation request to run outside the sandbox, which the user approves once. If it still cannot run,
+treat the review as unavailable required evidence under [Pending evidence](#pending-evidence).
+
+Check each finding against the code, fix the confirmed ones, and record in Validation what the review found, what you
+fixed, and what you rejected and why.
 
 ## Quick execution
 
@@ -109,6 +134,12 @@ existing task active with the pending condition, mark it with
 `tasks.py set <task-id> active --awaiting user "<manual flow>"`, report the exact unverified manual flow, finish the
 turn without polling, and resume when evidence arrives. If all accepted conditions are verified, archive normally
 without an extra review gate.
+
+When Acceptance names the user's approval of a result judged by reacting to it, each pending review ends a round, and
+the task stays open until the user approves; then archive it. When the user reacts, add the next round to Execution
+slices with the reaction it answers. If the reaction stays inside the goal and needs no new material user choice, run
+`tasks.py set <task-id> active` and carry out the round at once under the existing authority; if it changes the goal or
+scope, record the change and return to Guide with `tasks.py set <task-id> designing`.
 
 ## Specific utility requests
 

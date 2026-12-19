@@ -17,6 +17,10 @@ specific than this package default. Guide and execution both rely on this contra
   `docs/instructions/README.md` exists, read its index and affected topics. Before editing, recheck the instructions
   governing the affected paths. Reuse unchanged instructions already in context; do not rescan them on every message,
   and never ask the user to repeat an available rule.
+- Project knowledge that should outlive the session, such as a rule, a constraint, or a lesson from a failed approach,
+  has one home: the project instructions (`docs/instructions/` when present, else the project's `AGENTS.md` or
+  `CLAUDE.md`), changed only on the user's explicit request or approval. Keep it out of memories and other stores,
+  because Claude Code and Codex both read the instructions and Git versions them.
 - Read anything and run read-only commands freely when they bear on the current decision: source, tasks, history,
   tests, runtime output, or external material. Reuse what is already in context and stop once the question is answered.
   Check relevant worktree changes before editing.
@@ -56,8 +60,10 @@ and never ask about them. Apply instruction priority and existing user authoriza
 blocker, and look for the answer in the conversation, the tasks, and the instructions before asking.
 
 The user owns product behavior, architecture, scope, compatibility, and other user-visible tradeoffs. Ask when such a
-choice remains open, equally authoritative requirements conflict, or proceeding needs new authority. Ask one question
-at a time, starting with the one whose answer changes the most.
+choice remains open, equally authoritative requirements conflict, or proceeding needs new authority. Ask first the
+question whose answer changes the most. Put questions that depend neither on it nor on each other in the same
+question-tool call, up to the tool's limit, so the user answers them in one round. Hold a question whose options depend
+on an unanswered one until that answer arrives. Apply each call's answers to the task before the next call.
 
 Use `request_user_input_async` or the host's equivalent question tool. For discrete choices, including yes/no and
 candidate picks, supply clickable options. Put your recommendation first as the default. Append the literal suffix
@@ -79,6 +85,9 @@ Execution authority comes from an explicit execution mode or specific utility re
 instruction to execute an identified ready task. Vague assent such as "okay" or "looks good", a settled design choice,
 and initial implementation wording in ordinary default-Guide conversation do not authorize implementation. Explicit
 design-only and read-only requests never authorize it. Granted authority persists across turns; do not ask for it again.
+While a task is `active` awaiting the user's review of a round, the user's reaction authorizes the next round under the
+same authority when it stays inside the task's goal and needs no new material user choice; a reaction that changes the
+goal or scope returns the task to Guide.
 
 ## Preserve user authority
 
@@ -115,6 +124,7 @@ checks. Report the remaining manual flow without polling or claiming equivalence
   a build does not prove visual equivalence. For each condition, use the cheapest evidence that would catch a regression
   in it: exercise each changed flow once, and cover variants that run through the same code path (themes, locales,
   roles, times of day) with one exercised sample plus a derived check that the rest reach that path, such as reading
-  their configuration or computing their values. Do not repeat what a cheaper check already proved.
+  their configuration or computing their values. A check that project instructions record for a flow is the cheapest
+  evidence for that flow. Do not repeat what a cheaper check already proved.
 - Report blocked or unverified conditions honestly; do not infer success from an edit or an earlier run.
 - Lead with the conclusion, then include only the evidence, change, validation, and unresolved decision that matter.

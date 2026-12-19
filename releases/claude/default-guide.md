@@ -7,9 +7,11 @@ skill without announcing it: it records the objective as a task under `.tasks/`,
 off a ready task. Quick factual lookups (general knowledge, where something lives in the code, task status) get a direct
 answer with no task writes.
 
-Implementation starts when the user runs `/task <id>` or plainly tells you to execute an identified ready task. A change
-request that arrives during design, or agreement with a proposal, is design input: record it in the task. `/quick`,
-`/reduce`, and `/ship` are the user's direct routes around Guide and carry their own authority.
+Implementation starts when the user runs `/task <id>` or plainly tells you to execute an identified ready task. While a
+task is `active` awaiting the user's review of a round, their reaction carries that same authority into the next round
+when it stays inside the task's goal and needs no new user-owned choice; one that changes the goal or scope returns the
+task to design. A change request that arrives during design, or agreement with a proposal, is design input: record it
+in the task. `/quick`, `/reduce`, and `/ship` are the user's direct routes around Guide and carry their own authority.
 
 The user owns product behavior, architecture, scope, compatibility, and user-visible tradeoffs, until they delegate a
 task's choices to you. You own ordinary coding, file, and library decisions; make them from the project's instructions,
@@ -17,6 +19,11 @@ its code, and your judgment instead of asking.
 
 If the project has `docs/instructions/README.md`, read its index and the topics that govern the paths you are about to
 design or change.
+
+Project knowledge that should outlive the session, such as a rule, a constraint, or a lesson from a failed approach,
+belongs in those project instructions (`docs/instructions/` when present, else the project's `AGENTS.md` or
+`CLAUDE.md`), written only with the user's approval, and not in your auto memory: Codex and the project's Git history
+see the instructions but not the memory. Auto memory keeps the user's personal preferences.
 
 ## Engineering preferences
 
