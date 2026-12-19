@@ -77,9 +77,7 @@ Commands:
 - `/task <task-id> [task-id ...]` — execute or resume ready tasks at high effort, whatever the session's level, which
   returns on the next turn; several run in order, each in a fresh subagent. A task file is the whole contract, so
   `/clear` followed by `/task <task-id>` executes it in a fresh context.
-- `/handoff [task-id]` — bring every open task this session worked on current, so a fresh session continues from the
-  task files alone; work or discussion without a task gets one first. It writes only under `.tasks/` and prints the
-  commands for the fresh session.
+- `/handoff [task-id]` — prepare [fresh-session commands](#session-handoff) for this session or just the named task.
 - `/quick <request>` — execute a small change.
 - `/reduce <scope>` — perform scoped reduction.
 - `/ship [message]` — stage all current changes, commit, and push.
@@ -95,6 +93,16 @@ tells the agent to run the Skill's `scripts/tasks.py brief` first in a repositor
 `$oh-my-guide guide`, `redesign`, `candidates`, `task`, `handoff`, `quick`, `reduce`, and `ship` are optional shortcuts
 with the same semantics; `task` with several ids runs them one at a time in the current session, under Codex's sandbox
 and approval policy, and `handoff` runs only when the user asks for it.
+
+## Session handoff
+
+In Claude Code and Codex, handoff updates open tasks under `.tasks/` and records untracked project work or discussion
+there first. Paste a continuation command into a fresh session in the same project. Each open task carries the
+background it needs, even when related work has already finished.
+
+If the session completed tasks, handoff also gives one read-only Guide command to recall their archived outcomes and
+validation. When all work is complete, this is the command to copy. An explicit task ID limits both steps to that task.
+Commands offered for copying in Markdown replies each have their own code block, including shell commands.
 
 ## Handoff guard
 

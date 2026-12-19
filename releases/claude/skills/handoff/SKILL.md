@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Bring this session's open tasks current so a fresh session can continue from the task files alone.
+description: Prepare fresh-session commands to continue open work and recall completed tasks.
 disable-model-invocation: true
 argument-hint: "[task-id]"
 ---
@@ -20,15 +20,19 @@ and the records rules the task files follow.
 
 Without an ID, cover whatever this session holds:
 
-- Every open task it worked on, however many. A task it completed is archived and needs nothing.
+- Every open task it worked on and every task it completed in this session.
 - Project work or discussion that has no task yet, such as a `/quick` change in progress or a direction discussion.
   Create its task with `tasks.py new` and fill it in as Guide does. It stays `designing` unless its contract is already
   executable, in which case run `tasks.py set <task-id> ready`.
 - Nothing durable, such as general questions and lookups: say there is nothing to hand off and write nothing.
 
 With an ID, cover that task alone. An existing task keeps its status.
+Read each covered completed task with `tasks.py show <id>` and leave its archive unchanged.
 
-## Bring each task current
+## Bring each open task current
+
+Include relevant background from completed work or precise archive references in each open task so its continuation
+command works without running a recap first.
 
 1. Reconcile the file with the worktree. Compare `git status` and the diff with `Execution slices` and tick what is
    really done. Rewrite `Current state` as the recovery summary: what is done, what is open, the exact next action, and
@@ -41,6 +45,14 @@ With an ID, cover that task alone. An existing task keeps its status.
 
 ## Finish
 
-Run `tasks.py doctor` and fix what it reports for these tasks. Then print the commands for a fresh session (`/clear`,
-or a new one): `/task` with the IDs of the `ready`, `active`, and `blocked` tasks, all in one command when there are
-several, and `/guide <task-id>` for each `designing` one. End the turn there.
+Run `tasks.py doctor` and fix issues in the covered open tasks. Print fresh-session commands with actual IDs,
+each in its own fenced code block.
+
+1. For open work, give one `/task` command grouping all `ready`, `active`, and `blocked` IDs, then a separate
+   `/guide <task-id>` for each `designing` task.
+2. For covered completed tasks, always give one `/guide` command naming all their IDs and asking for a
+   read-only archive recap of results and validation, then a pause. Include any essential context missing from the
+   records, such as a verified release commit, in the command itself. Label it optional after open work. When only
+   completed tasks remain, this is the primary command.
+
+End the turn there.

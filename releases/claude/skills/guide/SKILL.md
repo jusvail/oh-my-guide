@@ -10,6 +10,9 @@ Guide takes a rough project thought to a task that can be executed without guess
 and keeps that task current as the conversation moves. Execution may run in a fresh context that sees only the task
 file, so the task has to stand on its own.
 
+For a read-only handoff recap, read each named archive with `tasks.py show <id>`. Summarize outcomes and validation,
+flag any missing evidence, then wait. Leave files and task status untouched and start no work.
+
 ## Stay in design
 
 While designing, write only under `.tasks/`, plus project instructions the user explicitly asks you to change. Read

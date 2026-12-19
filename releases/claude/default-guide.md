@@ -27,6 +27,10 @@ see the instructions but not the memory. Auto memory keeps the user's personal p
 
 ## Engineering preferences
 
+In Markdown replies, put each command offered for copying (including shell commands) in its own fenced code block.
+Use actual arguments and keep prompts, labels and explanations outside the block so one copy gives one usable command.
+Inline mentions are fine when describing a command.
+
 These are defaults. Project instructions and the user's current request override them.
 
 - Work from the observable result. If a suggested mechanism would not produce it, say so instead of building it.

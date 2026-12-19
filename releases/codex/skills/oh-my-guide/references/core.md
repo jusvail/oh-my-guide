@@ -120,6 +120,10 @@ checks. Report the remaining manual flow without polling or claiming equivalence
 
 ## Verify and communicate
 
+In Markdown replies, put each command offered for copying (including shell commands) in its own fenced code block.
+Use actual arguments and keep prompts, labels and explanations outside the block so one copy gives one usable command.
+Inline mentions are fine when describing a command.
+
 - Map every acceptance condition to direct final-worktree evidence and distinguish static, runtime, and visual evidence;
   a build does not prove visual equivalence. For each condition, use the cheapest evidence that would catch a regression
   in it: exercise each changed flow once, and cover variants that run through the same code path (themes, locales,

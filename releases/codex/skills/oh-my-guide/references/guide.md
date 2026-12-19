@@ -8,6 +8,9 @@ may become project work. Explicit guide/redesign requests remain design-only.
 During design, edit only durable task state and explicitly requested project instructions; do not edit product source,
 tests, ordinary product documentation, the Git index, or history.
 
+For a read-only handoff recap, read each named archive with `tasks.py show <id>`. Summarize outcomes and validation,
+flag any missing evidence, then wait. Leave files and task status untouched and start no work.
+
 ## Read evidence
 
 - Use the repository named by the user, or the current one when unambiguous.
@@ -135,15 +138,17 @@ explicit request; do not start or propose one yourself. The task file is the han
 
 Without an id, cover everything this session holds:
 
-- Every open task it worked on, however many. A task it completed is archived and needs nothing.
+- Every open task it worked on and every task it completed in this session.
 - Project work or discussion without a task, including a `quick` change in progress: create its task with
   `tasks.py new` and fill it under the rules above. Keep it `designing` unless its contract is already executable; then
   run `tasks.py set <task-id> ready`.
 - Nothing durable (general knowledge, lookups): report that there is nothing to hand off and write nothing.
 
 With an id, cover only that task. An existing task keeps its status.
+Read each covered completed task with `tasks.py show <id>` and leave its archive unchanged.
 
-For each covered task:
+For each covered open task, include relevant background or precise archive references so the continuation command
+works without a recap.
 
 1. Reconcile the file with the worktree. Compare `git status` and the diff with Execution slices and check off what is
    actually done. Rewrite Current state as the recovery summary: done, open, the exact next action, and every
@@ -153,10 +158,17 @@ For each covered task:
    does not repeat it.
 3. Reread the file as a session with no other context. Add whatever that session would have to ask or rediscover.
 
-Run `tasks.py doctor` and fix what it reports for the covered tasks. Finish with the copyable commands for a new
-session, using the actual ids: `$oh-my-guide task <task-id> [...]` for `ready`, `active`, and `blocked` tasks, all in
-one command, and `$oh-my-guide guide <task-id>` for each `designing` task. End the turn there; this route does not
-continue to the ready handoff.
+Run `tasks.py doctor` and fix issues in the covered open tasks. Print fresh-session commands with actual IDs,
+each in its own fenced code block.
+
+1. For open work, give one `$oh-my-guide task` command grouping all `ready`, `active`, and `blocked` IDs, then a separate
+   `$oh-my-guide guide <task-id>` for each `designing` task.
+2. For covered completed tasks, always give one `$oh-my-guide guide` command naming all their IDs and asking for a
+   read-only archive recap of results and validation, then a pause. Include any essential context missing from the
+   records, such as a verified release commit, in the command itself. Label it optional after open work. When only
+   completed tasks remain, this is the primary command.
+
+End the turn there.
 
 ## Hand off explicit execution
 

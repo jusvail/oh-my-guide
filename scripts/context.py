@@ -95,13 +95,13 @@ def prompt(event, warn):
     if not tokens or not window or tokens * 100 < warn * window:
         return
     share = round(tokens * 100 / window)
-    message = (f"{CODEX_MARK} Context is {share}% full. Run `$oh-my-guide handoff`, then continue in a new session, "
-               "before auto-compaction summarizes this conversation.")
+    message = (f"{CODEX_MARK} Context is {share}% full. Before auto-compaction, run this command "
+               "and continue in a fresh session.\n\n```text\n$oh-my-guide handoff\n```")
     print(json.dumps({
         "systemMessage": message,
         "hookSpecificOutput": {
             "hookEventName": "UserPromptSubmit",
-            "additionalContext": f"{message} Answer the user's request, then end your reply with this recommendation.",
+            "additionalContext": "End your answer with this recommendation and code block.\n\n" + message,
         },
     }))
 
