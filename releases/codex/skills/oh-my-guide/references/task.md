@@ -9,10 +9,11 @@ execution authority; read it if it is not already in context. Task, quick, reduc
 - Implement the accepted result. Ordinary local choices are yours; preserve material product decisions and mandated
   components. When the user must decide, follow the core contract: decide under a recorded delegation, otherwise ask
   and continue independent work.
-- Review the final diff for scope, unnecessary structure, and duplicate state. Verify acceptance by executing the
-  task's validation plan against the final worktree. Use the core contract's evidence rule for any condition the
-  plan missed. Add or repeat checks only for inconclusive or failed planned checks, code changed after a check ran,
-  or unresolved concerns. Record additions in Validation. Fix regressions introduced by this work and finish all
+- Review the final diff for scope, unnecessary structure, and duplicate state. Run a planned
+  [fresh review](#fresh-review). Verify acceptance by executing the task's validation plan against the final
+  worktree. Use the core contract's evidence rule for any condition the plan missed. Add or repeat checks only for
+  inconclusive or failed planned checks, code changed after a check ran, or unresolved concerns. Record additions in
+  Validation. Fix regressions introduced by this work and finish all
   authorized acceptance work. Do not stop at the first implementation or expand into unrelated cleanup.
 - When the accepted task records a tracer slice, implement its narrow real-input-to-observable-output path through
   actual owners before broadening the feature. Validate the boundary the slice is meant to prove; do not mock it away or
@@ -50,6 +51,27 @@ brief` and reread the task before continuing.
    evidence pending, as described below.
 8. When the user authorizes a commit of this task, `tasks.py commit <task-id>` stages exactly the paths dirtied since it
    went active, its task file, and the index; inspect the printed list, then commit.
+
+## Fresh review
+
+When the task's Validation plans a fresh review, run it after your own review of the complete change and before
+verifying acceptance. Run it once per task: a later round reruns it only when that round changed code the review
+covered or the user asks. Run one shell command from the repository root:
+
+`codex review "<prompt>"`
+
+The prompt names the paths this task changed and asks for a review of their uncommitted diff, points to
+`.tasks/open/<task-id>.md` as the Goal and Acceptance to check the change against, and states that the review is
+read-only and must not edit files or task state. Do not add `--uncommitted`, which Codex refuses together with a prompt.
+The command starts a separate Codex process with a fresh context that did not write the change; it is the only work
+this Skill hands outside the current session. Its standard output is the final review.
+
+In a sandbox the command fails at once with `Read-only file system`, because it must write Codex's home directory;
+rerun it with an escalation request to run outside the sandbox, which the user approves once. If it still cannot run,
+treat the review as unavailable required evidence under [Pending evidence](#pending-evidence).
+
+Check each finding against the code, fix the confirmed ones, and record in Validation what the review found, what you
+fixed, and what you rejected and why.
 
 ## Quick execution
 

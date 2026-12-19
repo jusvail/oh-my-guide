@@ -116,6 +116,11 @@ a proposal is not one.
   test code, and the task's scope then includes writing the check's run command and what it proves into the project
   instructions that govern the flow (the `docs/instructions/` topic when present, else `AGENTS.md` or `CLAUDE.md`), so
   later plans cite it; a no keeps the manual plan.
+- When a code change crosses boundaries, touches persistence or concurrency, or is large, or when the user asks for it,
+  plan a fresh review in `Validation`: a reviewer that did not write the change reads it against the task and catches
+  the races and lifecycle gaps the author's context glosses over. A task the user judges by reacting to it plans none
+  unless they ask, because their review covers it and a review per round costs more than it finds; other tasks plan
+  none and pay nothing for it.
 - When the user judges the result by reacting to it (listening, a look, a feel), acceptance names their approval. The
   task then stays `active` awaiting their review between rounds instead of being archived, so each reaction becomes a
   round in this task rather than a new task that has lost the earlier rounds' context.

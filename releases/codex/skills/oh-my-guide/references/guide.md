@@ -59,6 +59,11 @@ what still prevents execution. Answer side questions along the way. Acknowledgin
   code, and Scope then includes writing the check's run command and what it proves into the project instructions that
   govern the flow (the `docs/instructions/` topic when present, else `AGENTS.md` or `CLAUDE.md`), so later plans cite
   it. A no keeps the manual plan.
+- When a code change crosses boundaries, touches persistence or concurrency, or is large, or when the user asks for it,
+  plan a [fresh review](task.md#fresh-review) in Validation: a reviewer that did not write the change reads it against
+  the task and catches the races and lifecycle gaps the author's context glosses over. Do not plan one for a task the
+  user judges by reacting to it unless the user asks, because their review covers it and a review per round costs more
+  than it finds. Other tasks plan none and pay nothing for it.
 - When the user judges the result by reacting to it (listening, look, feel), Acceptance names the user's approval.
   Execution then keeps the task `active` awaiting review between rounds instead of archiving it (see
   [Pending evidence](task.md#pending-evidence)), so each reaction becomes a round in this task, not a new task that has

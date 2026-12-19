@@ -20,8 +20,10 @@ Keep the two releases behaviorally equivalent while each follows its runtime's i
 with their reasons and relies on Claude Code's built-in behavior. Codex text targets GPT models. Changing one release
 must not change the other's installed effects. Claude Code `/task` runs at high effort. With several IDs it runs each
 in a fresh foreground subagent at high effort. Codex keeps the session's effort and runs them one at a time in the
-current session because its Skill hands no work to subagents. Handoff requires an explicit user request. Leave each
-runtime's automatic compaction behavior unchanged.
+current session because its Skill hands no work to subagents. A planned fresh review uses each runtime's built-in
+reviewer: Claude Code's `code-review` skill, which forks its own context, and in Codex a separate `codex review`
+process, the one exception to that rule, which a sandbox lets run only once the user approves it. Handoff requires an
+explicit user request. Leave each runtime's automatic compaction behavior unchanged.
 
 Claude Code installation may own only its listed Skills, manifest, marked global `CLAUDE.md` block, and the optional
 SessionStart hook in `settings.json`. Installing without `--session-brief` removes that hook. Codex installation may
